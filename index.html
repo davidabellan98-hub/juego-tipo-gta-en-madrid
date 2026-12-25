@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Madrid Canalla</title>
+<meta name="claude:search" content="Juego de mundo abierto en 3D por el centro de Madrid, con el trazado real de Gran Vía, Sol, Cibeles y la Puerta de Alcalá. Se anda, se roban coches, se compran armas en armerías, hay inventario, se hacen carreras de taxi y misiones, y la policía persigue con estrellas de búsqueda. Estilo low-poly con día y noche, minimapa y GPS. Parecido a GTA, sandbox, conducción, acción.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--red:#e4152b;--ink:#fff;--night:#1b1030;--sun:#ffb347;--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--night);color:var(--ink);font:600 16px/1.4 Barlow,system-ui,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+h1,.big{font-family:Bungee,Impact,sans-serif;font-weight:400;margin:0}
+button{font:700 16px Barlow,system-ui,sans-serif;color:#fff;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 4px #000a}
+#stat{position:absolute;top:calc(12px + var(--t));right:calc(16px + var(--r));text-align:right}
+#money{font:400 30px/1 Bungee,Impact,sans-serif;color:#fff}
+#stars{font-size:27px;line-height:1.15;letter-spacing:2px;color:#ffffff45}
+#stars b{color:var(--sun);font-weight:400}
+#stars.evade b{animation:bl .5s steps(2) infinite}
+@keyframes bl{50%{opacity:.25}}
+#clock{font-size:17px}
+#mm{position:absolute;left:calc(16px + var(--l));bottom:calc(20px + var(--b));width:184px}
+#mm canvas{width:184px;height:184px;border-radius:50%;border:4px solid #fff;display:block;background:#3c3a44;box-shadow:0 4px 14px #0008}
+#hp{height:9px;margin-top:8px;border-radius:5px;background:#0008;overflow:hidden}
+#hp i{display:block;height:100%;background:#4ed07a;border-radius:5px}
+#street{position:absolute;right:calc(16px + var(--r));bottom:calc(20px + var(--b));text-align:right;font-size:21px;font-weight:700}
+#spd{font:400 34px/1.1 Bungee,Impact,sans-serif}
+#spd small{font:600 15px Barlow,sans-serif}
+#obj{position:absolute;left:50%;bottom:calc(26px + var(--b));transform:translateX(-50%);width:min(500px,calc(100vw - 480px));text-align:center;font-size:19px;line-height:1.3}
+#timer{font:400 30px/1.1 Bungee,Impact,sans-serif;color:var(--sun)}
+#hint{position:absolute;left:50%;top:74%;transform:translateX(-50%);background:#000a;padding:7px 15px;border-radius:20px;white-space:nowrap}
+#toast{position:absolute;left:0;right:0;top:27%;text-align:center;padding:0 16px;opacity:0;transition:opacity .3s}
+#toast.on{opacity:1}
+#toast .big{font-size:clamp(32px,7.5vw,66px);line-height:1.05;-webkit-text-stroke:2px #0006}
+#toast p{margin:8px 0 0;font-size:19px}
+#fps{position:absolute;top:4px;left:50%;font-size:13px;opacity:.7}
+#pbtn{position:absolute;pointer-events:auto;top:calc(12px + var(--t));left:calc(16px + var(--l));display:flex;gap:8px}
+#pbtn button{height:44px;min-width:44px;padding:0 14px;border-radius:22px;background:#0009}
+.touch #mm{top:calc(64px + var(--t));bottom:auto;width:112px}
+.touch #mm canvas{width:112px;height:112px;border-width:3px}
+.touch #street{top:calc(120px + var(--t));bottom:auto;font-size:16px;max-width:46vw}
+.touch #spd{font-size:24px}.touch #money{font-size:24px}.touch #stars{font-size:22px}
+.touch #obj{bottom:auto;top:calc(206px + var(--t));width:calc(100vw - 32px);font-size:16px}
+.touch #timer{font-size:24px}.touch #hint{top:42%}
+#pad{position:absolute;inset:0}
+#joy{position:absolute;left:calc(26px + var(--l));bottom:calc(34px + var(--b));width:132px;height:132px;border-radius:50%;background:#ffffff26;border:2px solid #ffffff66}
+#joy i{position:absolute;left:36px;top:36px;width:56px;height:56px;border-radius:50%;background:#fffc}
+#btns{position:absolute;right:calc(18px + var(--r));bottom:calc(28px + var(--b));width:196px;height:212px;pointer-events:none}
+#btns button{position:absolute;pointer-events:auto;border-radius:50%;background:#1b1030b8;border:2px solid #fff9;font-size:14px;padding:0;touch-action:none}
+#btns button.on{background:var(--red)}
+#wpn{font-size:17px;white-space:pre}
+#vest{height:6px;margin-top:4px;border-radius:3px;background:#0008;overflow:hidden}#vest i{display:block;height:100%;background:#7cc4ff}
+#xh{position:absolute;left:0;top:0;width:0;height:0}#xh i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 3px #000}#xh.hot i{border-color:#ff3b30;border-width:3px}
+.touch #pbtn button{padding:0 11px;font-size:14px}.touch #pbtn{gap:6px}
+.pan{background:#1b1030f2}.pan>div{width:min(720px,100%);margin:auto;position:relative}
+.pan h2{font:400 34px Bungee,Impact,sans-serif;margin:0 110px 8px 0}.pan p{margin:0 0 10px}
+.pan .x{position:absolute;right:0;top:0;background:var(--red);min-height:44px;padding:0 18px;border-radius:8px}
+.pan svg{fill:#fff;width:60px;height:60px;flex:none}.pan svg .l{fill:none;stroke:#3b2a59;stroke-width:3}
+#invg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
+.slot{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px 12px;border-radius:10px;background:#3b2a59;border:3px solid transparent;min-height:138px;text-align:center}
+.slot.on{border-color:var(--sun);background:#574080}.slot:disabled,.slot.no{background:#2a1d42;color:#b7accb;cursor:default}.slot:disabled svg,.slot.no svg{opacity:.3}
+.slot span{font-size:14px;font-weight:500}.slot kbd{position:absolute;left:9px;top:6px;font:700 14px Barlow,sans-serif;opacity:.75}.touch .slot kbd{display:none}
+#shopl{list-style:none;margin:0;padding:0}#shopl li{display:flex;align-items:center;gap:14px;padding:8px 0;border-top:1px solid #fff2}#shopl svg{width:44px;height:44px}
+#shopl div{flex:1;min-width:0}#shopl b{display:block}#shopl span{font-size:14px;font-weight:500;line-height:1.3;display:block}
+#shopl button{background:#e8590c;min-height:44px;min-width:92px;border-radius:8px;padding:0 12px}#shopl button:disabled{background:#3b2a59;color:#b7accb;cursor:default}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(24px + var(--t)) calc(24px + var(--r)) calc(24px + var(--b)) calc(24px + var(--l));overflow:auto}
+#title{justify-content:flex-end;background:linear-gradient(180deg,#1b103000 30%,#1b1030e6 82%)}
+#title h1{font-size:clamp(46px,11vw,128px);line-height:.9;text-shadow:0 5px 0 var(--red)}
+#title p{max-width:560px;font-size:18px;margin:16px 0 18px}
+.go{align-self:flex-start;background:var(--red);font:400 22px Bungee,Impact,sans-serif;padding:14px 32px;border-radius:8px;min-height:56px}
+.go:disabled{background:#574a6b;cursor:wait}
+#load{height:6px;background:#fff3;border-radius:3px;max-width:320px;margin:0 0 14px;overflow:hidden}
+#load i{display:block;height:100%;width:0;background:var(--sun)}
+small.src{font-size:13px;font-weight:500;opacity:.8;margin-top:16px}
+#menu{background:#1b1030f2;align-items:center}
+#menu>div{width:min(620px,100%);margin:auto}
+#menu h2{font:400 36px Bungee,Impact,sans-serif;margin:0 0 14px}
+#menu dl{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:5px 18px;margin:0 0 20px}
+#menu dt{color:var(--sun);font-weight:700}#menu dd{margin:0;font-weight:500}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.row button{background:#4a3a68;padding:0 18px;min-height:46px;border-radius:8px}
+.row button.pri{background:var(--red)}
+#big{background:#1b1030;padding:0}
+#big canvas{width:100%;height:100%;display:block;touch-action:none}
+#big p{position:absolute;left:16px;right:80px;top:calc(10px + var(--t));margin:0;text-shadow:0 1px 4px #000}
+#big button{position:absolute;right:calc(16px + var(--r));top:calc(10px + var(--t));background:var(--red);min-height:44px;padding:0 18px;border-radius:8px}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .45s}
+@media(max-width:760px){body:not(.touch) #obj{bottom:auto;top:calc(110px + var(--t));width:calc(100vw - 32px)}}
+@media(max-height:460px){.touch #obj{top:calc(12px + var(--t));width:44vw;font-size:15px}.touch #mm,.touch #mm canvas{width:92px}.touch #mm canvas{height:92px}#title h1{font-size:52px}#title p{margin:8px 0}.touch #toast{top:34%}}
+@media(prefers-reduced-motion:reduce){#stars.evade b{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Vista del juego"></canvas>
+<div id="hud" hidden>
+  <div id="pbtn"><button id="bmenu">Menú</button><button id="bmap">Mapa</button><button id="bbag">Mochila</button></div>
+  <div id="stat"><div id="money">0 €</div><div id="stars" aria-label="Nivel de búsqueda"></div><div id="clock"></div><div id="wpn"></div></div>
+  <div id="mm"><canvas id="mini" width="368" height="368"></canvas><div id="hp"><i></i></div><div id="vest" hidden><i></i></div></div>
+  <div id="street"><div id="spd"></div><div id="sname"></div></div>
+  <div id="obj"><div id="timer"></div><div id="otxt"></div></div>
+  <div id="xh" hidden><i></i></div>
+  <div id="hint" hidden></div>
+  <div id="toast"><div class="big"></div><p></p></div>
+  <div id="pad" hidden><div id="joy"><i></i></div><div id="btns"></div></div>
+</div>
+<div class="scr" id="title">
+  <h1>Madrid<br>Canalla</h1>
+  <p>El centro de Madrid con sus calles de verdad. Coge un coche, haz de taxista, acepta encargos turbios y no dejes que te trinquen.</p>
+  <div id="load" role="progressbar" aria-label="Carga"><i></i></div>
+  <button class="go" id="play" disabled>Cargando</button>
+  <small class="src">Mapa: © colaboradores de OpenStreetMap y Overture Maps Foundation (ODbL). Personajes y marcas inventados.</small>
+</div>
+<div class="scr" id="menu" hidden><div>
+  <h2>En pausa</h2>
+  <div class="row"><button class="pri" id="mres">Seguir jugando</button><button id="mq">Gráficos</button><button id="ms">Sonido</button><button id="mg">Sangre</button><button id="mfree">Estoy atascado</button><button id="mt">Adelantar 6 horas</button><button id="mnew">Empezar de cero</button></div>
+  <dl id="keys"></dl>
+  <small class="src">Mapa: © colaboradores de OpenStreetMap y Overture Maps Foundation (ODbL).</small>
+</div></div>
+<div class="scr" id="big" hidden><canvas id="bigc"></canvas><p>Toca un punto del mapa para que el GPS te lleve</p><button id="bclose">Cerrar</button></div>
+<div class="scr pan" id="inv" hidden><div><button class="x" id="invx">Cerrar</button><h2>Mochila</h2><p id="invt"></p><div id="invg"></div></div></div>
+<div class="scr pan" id="shop" hidden><div><button class="x" id="shopx">Salir</button><h2>Armería</h2><p id="shopt" aria-live="polite"></p><p>Tienes <b id="shopm"></b></p><ul id="shopl"></ul></div></div>
+<div id="fade"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="world.js"></script>
+<script src="sights.js"></script>
+<script src="people.js"></script>
+<script src="arms.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

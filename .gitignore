@@ -1,0 +1,9 @@
+node_modules/
+package-lock.json
+pruebas/capturas/
+mapa/data/
+__pycache__/
+.venv/
+.env*
+.DS_Store
+mapa/plan.png

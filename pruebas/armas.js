@@ -1,0 +1,25 @@
+const T=require('./base.js');const sim=(p,f,a)=>p.evaluate(f,a);
+const prep=()=>{window.run=(s,f)=>{for(let i=0;i<s*60;i++){f&&f(i);step(1/60);if(i%6===0)population(.1)}};window.mk=(d,o={})=>{const y=cam.yaw,p={x:P.x+Math.sin(y)*d,z:P.z+Math.cos(y)*d,y:0,vy:0,yaw:y,v:0,st:'walk',hp:2,c:look(o.cop?'cop':''),ph:0,h:PATHS[0],d:1,s:0,off:0,...o};peds.push(p);return p}};
+Promise.all([
+T('reglas',{},async p=>{await p.click('#play');await sim(p,prep);console.log(await sim(p,()=>{const R={};renderer.render=()=>{};P.x=-196;P.z=470;cam.yaw=0;peds.length=cars.length=0;
+ // comprar
+ R.sitios=SHOPS_AT.map(q=>q.map(v=>v|0)+' '+canLeave(...q));G.money=100;buy('pistola');R.sinDinero=!G.arms.pistola&&G.money;G.money=5000;for(const k of ['bate','pistola','escopeta','subfusil','petardo+','petardo+','chaleco','botiquin','pistola+'])buy(k);buy('pistola');R.compra=[JSON.stringify(G.arms),G.money,G.vest,G.kit];
+ const sp=spawnPed;spawnPed=()=>{};const sc=spawnCar;spawnCar=()=>{};const tryArm=(k,d)=>{peds.length=0;G.stars=G.heat=0;G.w=k;G.wcd=G.rl=0;P.yaw=cam.yaw;const q=mk(d,{hp:2});q.st='down0';const b=JSON.stringify(G.arms[k]);attack(true);for(let i=0;i<20;i++)armsStep(1/60);attack(true);return[k,d,q.st==='down',b+'>'+JSON.stringify(G.arms[k]),G.stars]};
+ R.tiros=[tryArm('bate',1.5),tryArm('pistola',25),tryArm('escopeta',6),tryArm('escopeta',40),tryArm('subfusil',12)];
+ // muro: no atraviesa
+ peds.length=0;const w=ray(P.x,P.z,P.x,P.z+200)*200;const q=mk(w+3);G.w='pistola';G.wcd=0;attack(true);R.muro=[w|0,q.hp];
+ // recarga
+ G.arms.pistola={c:0,r:20};G.wcd=0;G.rl=0;attack(true);for(let i=0;i<90;i++)armsStep(1/60);R.recarga=JSON.stringify(G.arms.pistola);
+ // petardo
+ peds.length=0;G.w='petardo';G.wcd=0;for(const d of [9,11,13,15])mk(d,{st:'fight',brave:1,sp:0});const pp=peds.slice();pedStep0=pedStep;attack(true);for(let i=0;i<130;i++){armsStep(1/60)}R.petardo=[pp.filter(p=>p.dead).length,thrown.length,G.stars];
+ // coche: solo pistola/subfusil
+ peds.length=0;G.stars=G.heat=0;const c=newCar('turismo',P.x,P.z,0);P.car=c;R.coche=ORD.map(k=>{G.w=k;return k+':'+!!armed()});const v=newCar('compacto',P.x,P.z+18,1.57);G.w='subfusil';G.arms.subfusil={c:30,r:60};I.fire=1;for(let i=0;i<60*3;i++){armsStep(1/60);fxStep(1/60)}I.fire=0;R.danoCoche=v.hp|0;P.car=null;cars.length=0;
+ G.vest=100;P.hp=100;hurt(30);R.chaleco=[P.hp,G.vest];P.hp=40;heal();R.kit=[P.hp,G.kit];
+ return JSON.stringify(R,null,0)}))}),
+T('poli',{},async p=>{await p.click('#play');await sim(p,prep);console.log(await sim(p,()=>{renderer.render=()=>{};const R=[];for(const vest of [0,100]){P.x=300;P.z=-20;P.hp=100;G.vest=vest;G.stars=0;G.heat=0;over=false;let shots=0;const s0=SND.shot;SND.shot=(k)=>{shots++};crime(3.4);let t=0,b=busted;while(!over&&t<70){run(.5);t+=.5}R.push([vest,t,shots,P.hp|0,over,$('toast').children[0].textContent,peds.filter(p=>p.gun).length]);SND.shot=s0;break}return JSON.stringify(R)}));
+ await p.waitForTimeout(3300);console.log('tras',await sim(p,()=>JSON.stringify([over,P.hp|0,G.stars])))}),
+T('ui',{},async(p,s)=>{await p.click('#play');await sim(p,()=>{G.time=11;G.money=2400;toT=.01;P.x=SHOPS_AT[0][0];P.z=SHOPS_AT[0][1];const y=nearYaw(P.x,P.z);P.x-=Math.sin(y)*.2;cam.yaw=y+2.6;P.yaw=cam.yaw});await p.waitForTimeout(1200);console.log('aviso',await p.textContent('#hint'));await s('tienda');await p.keyboard.press('e');await p.waitForTimeout(300);
+ console.log('pistola en tienda',await p.locator('[data-b="pistola"],[data-b="pistola+"]').count());await p.click('[data-b="escopeta"]');await p.click('[data-b="petardo+"]');await p.click('[data-b="chaleco"]');await s('shop');await p.keyboard.press('Escape');await p.keyboard.press('i');await p.waitForTimeout(200);await s('inv');await p.click('[data-k="pistola"]');await p.keyboard.press('i');console.log(await sim(p,()=>JSON.stringify([G.w,G.paused,localStorage.getItem('madrid-canalla-1')])));
+ await sim(p,()=>{P.x=300;P.z=-34;cam.yaw=P.yaw=1.45;cam.pitch=.12;peds.length=0;for(const d of [7,10,13]){const q={x:P.x+Math.sin(1.45)*d+(d-10)*.1,z:P.z+Math.cos(1.45)*d+(d-10)*.7,y:0,vy:0,yaw:-1.7,v:0,st:'cop',cop:1,gun:1,aimT:9,hp:3,c:look('cop'),ph:0,h:PATHS[0],d:1,s:0,off:0};peds.push(q)}G.heat=3.2;G.stars=3;I.aim=1;pedStep=q=>{q.aimT=1};readInput=()=>{I.x=I.y=0;I.aim=0;P.aimT=1};});await p.waitForTimeout(1800);await s('tiro');await p.keyboard.press('f');await p.waitForTimeout(80);await sim(p,()=>{G.w='escopeta'});await p.waitForTimeout(700);await s('tiro2')}),
+T('movil',{viewport:{width:390,height:844},hasTouch:true,isMobile:true},async(p,s)=>{await p.tap('#play');await sim(p,()=>{toT=.01;G.money=12500;G.arms.pistola={c:12,r:24};G.arms.subfusil={c:30,r:60};G.w='pistola';G.vest=80;G.kit=1});await p.waitForTimeout(1500);await s('mm1');await p.tap('#bbag');await p.waitForTimeout(300);await s('mm2');await p.tap('#invx');await sim(p,()=>openShop());await p.waitForTimeout(300);await s('mm3');await p.tap('#shopx');const n=await sim(p,()=>G.arms.pistola.c);await p.locator('#btns button',{hasText:'Fuego'}).tap();await p.waitForTimeout(300);console.log('tactil',n,'->',await sim(p,()=>G.arms.pistola.c))})
+]);

@@ -1,0 +1,8 @@
+{
+  "name": "madrid-canalla-pruebas",
+  "private": true,
+  "dependencies": {
+    "playwright": "*",
+    "three": "0.147.0"
+  }
+}
