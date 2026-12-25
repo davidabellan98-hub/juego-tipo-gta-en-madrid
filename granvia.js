@@ -184,7 +184,7 @@ function banderolas(rot, O) {
 }
 
 // cae dentro de alguna calle? m: margen. solo: solo esa calle; no: todas menos esa
-const calzada = (x, z, m = .6, solo = -1, no = -1) => { for (const f of W.edges) { if (solo >= 0 && f.n !== solo || no >= 0 && f.n === no || Math.min(...f.x) - 12 > x || Math.max(...f.x) + 12 < x || Math.min(...f.z) - 12 > z || Math.max(...f.z) + 12 < z) continue; if (proj(f, x, z)[0] < f.w / 2 + m) return true; } return false; };
+const calzada = (x, z, m = .6, solo = -1, no = -1) => { for (const f of W.edges) { if (f.tun || solo >= 0 && f.n !== solo || no >= 0 && f.n === no || Math.min(...f.x) - 12 > x || Math.max(...f.x) + 12 < x || Math.min(...f.z) - 12 > z || Math.max(...f.z) + 12 < z) continue; if (proj(f, x, z)[0] < f.w / 2 + m) return true; } return false; };
 
 /* ---------- mobiliario de la reforma de 2018 ---------- */
 const terraza = (O, x, z, ry, c, sombra = 1) => { const L = [['c', .78, .05, .78, 0, .74, 0, '#c9ccd0'], ['b', .07, .74, .07, 0, .37, 0, '#777'], ['b', .46, .04, .46, 0, .03, 0, '#777'], ['b', .09, .13, .09, .2, .83, .1, '#ffb52a'], ['b', .09, .13, .09, -.2, .83, -.1, '#ffb52a'], ['b', .24, .03, .24, .05, .79, -.2, '#fff']]; if (sombra) L.push(['b', .06, 2.5, .06, 0, 1.25, 0, '#e8e2d6'], ['k', 2.8, .55, 2.8, 0, 2.65, 0, c]); for (const [a, b] of [[0, .85], [0, -.85], [.85, 0], [-.85, 0]]) L.push(['b', .42, .05, .42, a, .46, b, '#5a4030'], ['b', a ? .05 : .42, .42, a ? .42 : .05, a * 1.24, .72, b * 1.24, '#5a4030'], ['b', .3, .44, .04, a, .22, b, '#666']); O.pieza(L, x, z, ry); addPost({ x, z, r: .55, k: 'b' }); };

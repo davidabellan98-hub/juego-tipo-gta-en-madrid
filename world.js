@@ -113,12 +113,12 @@ const nightMats = [facade(0), facade(1), facade(2), facade(3), shops()], roofMat
 const gm = (t, o) => new THREE.MeshLambertMaterial({ map: tex(t), depthWrite: false, depthTest: false, ...o });
 const GROUND = {
   base: gm(paver('#a69d90', '#0002', 64, 64)), grass: gm(speck('#5d8a3c', .16, 9000, 4)), plaza: gm(paver('#b5a48d', '#0002', 32, 32)), kerb: gm(speck('#cfcac0', .05, 500)),
-  road: gm(speck('#4c4c52', .1, 7000)), water: gm(speck('#2f7fae', .12, 900, 9)), mark: gm(speck('#f2f1ec', .1, 1200)),
+  road: gm(speck('#4c4c52', .1, 7000)), water: gm(speck('#2f7fae', .12, 900, 9)), pista: gm(speck('#3f7f8a', .06, 1500)), juego: gm(speck('#c77a45', .12, 5000)), via: gm(speck('#8d857a', .3, 9000, 5)), mark: gm(speck('#f2f1ec', .1, 1200)),
 };
-const ORDER = { base: -20, grass: -19, plaza: -18, kerb: -17, road: -16, water: -15, mark: -14 };
+const ORDER = { base: -20, grass: -19, plaza: -18, pista: -17.6, juego: -17.6, via: -17.4, kerb: -17, road: -16, water: -15, mark: -14 };
 
 /* ---------- datos ---------- */
-const W = { edges: [], paths: [], nodes: null, names: [], b: [], sig: new Set(), adj: [], props: null };
+const W = { edges: [], paths: [], nodes: null, names: [], b: [], sig: new Set(), adj: [], props: null, tun: [], vias: [], pistas: [], bosque: [] };
 const solid = { cell: 12, map: new Map(), x1: [], z1: [], x2: [], z2: [] };
 const posts = new Map(); // farolas y arboles: celda -> [{x,z,r,k,i}]
 const key = (a, b) => (a + 500) * 4096 + b + 500;
@@ -167,7 +167,7 @@ function ray(x0, z0, x1, z1) {
 
 async function loadMap(onP) {
   const r = await fetch('map.json'); if (!r.ok) throw new Error('No se pudo leer el mapa (' + r.status + ')');
-  const total = 3020000, rd = r.body.getReader(), ch = []; let n = 0;
+  const total = 3440000, rd = r.body.getReader(), ch = []; let n = 0;
   for (;;) { const { done, value } = await rd.read(); if (done) break; ch.push(value); n += value.length; onP(Math.min(.5, n / total * .5)); }
   return JSON.parse(await new Blob(ch).text());
 }
@@ -182,8 +182,10 @@ async function buildWorld(rec, onP) {
   const LM = meta.lim, borde = (x, z) => { let d = 1e9; for (let i = 0; i < LM.length; i += 2) { const j = (i + 2) % LM.length, ax = LM[i] / 10, az = LM[i + 1] / 10, bx = LM[j] / 10 - ax, bz = LM[j + 1] / 10 - az, t = clamp(((x - ax) * bx + (z - az) * bz) / (bx * bx + bz * bz), 0, 1); d = Math.min(d, hyp(x - ax - bx * t, z - az - bz * t)); } return d; };
   const gnd = new Map(), bbuf = new Map(), bs = [];
   for (const o of rec) {
-    if (o.k === 'e') { const e = { ...path(o.p), a: o.a, b: o.b, w: o.w, o: o.o, c: o.c, n: o.n, i: W.edges.length }; if (e.len < .2) e.len = .2; e.out = !!o.u || e.x.some((v, i) => borde(v, e.z[i]) < e.w / 2 + 2); W.edges.push(e); // out: se sale del mapa jugable
+    if (o.k === 'e') { const e = { ...path(o.p), a: o.a, b: o.b, w: o.w, o: o.o, c: o.c, n: o.n, i: W.edges.length, tun: !!o.t }; if (e.len < .2) e.len = .2; e.out = !!o.u || e.x.some((v, i) => borde(v, e.z[i]) < e.w / 2 + 2); W.edges.push(e); // out: se sale del mapa jugable
+      if (e.tun) { W.tun.push(e); continue; } // el trafico no entra en el tunel: acaba en la boca
       if (e.o >= 0) W.adj[e.a].push([e.i, 1]); if (e.o <= 0) W.adj[e.b].push([e.i, -1]); }
+    else if (o.k === 'v') W.vias.push(path(o.p)); else if (o.f === 'wood') W.bosque.push(o.p); else if (o.k === 'f') { const l = o.f === 'pitch' ? 'pista' : 'juego', k = '0_0_' + l + Math.floor(o.p[0] / 6000) + Math.floor(o.p[1] / 6000); W.pistas.push(o); let a = gnd.get(k); if (!a) gnd.set(k, a = []); a.push({ p: [o.p] }); }
     else if (o.k === 'w') W.paths.push({ ...path(o.p), w: o.w, n: o.n });
     else if (o.k === 'g') { const k = o.t[0] + '_' + o.t[1] + '_' + o.l; let a = gnd.get(k); if (!a) gnd.set(k, a = []); a.push(o); }
     else if (o.k === 'b') { const f = fixB(o); if (f) bs.push(f); } else if (o.k === 'props') W.props = o;
@@ -197,13 +199,13 @@ async function buildWorld(rec, onP) {
     for (const [a, b, d] of f) { const A = all[a], Q = all[b], D = all[d], up = (Q.x - A.x) * (D.y - A.y) - (Q.y - A.y) * (D.x - A.x) < 0; up ? B.i.push(b0 + a, b0 + b, b0 + d) : B.i.push(b0 + a, b0 + d, b0 + b); }
   };
   const base = new THREE.Mesh(new THREE.PlaneGeometry(6000, 8000), GROUND.base); base.rotation.x = -PI / 2; base.position.z = 1300; GROUND.base.map.repeat.set(1500, 2000); base.renderOrder = -20; base.receiveShadow = true; scene.add(base);
-  for (const [k, L] of gnd) { const l = k.split('_')[2], B = new Buf(); for (const o of L) flat(B, o.p, 0, white, l === 'road' ? 9 : 5); const m = B.mesh(GROUND[l]); if (m) { m.renderOrder = ORDER[l]; m.receiveShadow = true; scene.add(m); } }
+  for (const [k, L] of gnd) { const l = k.split('_')[2].replace(/\d+$/, ''), B = new Buf(); for (const o of L) flat(B, o.p, 0, white, l === 'road' ? 9 : 5); const m = B.mesh(GROUND[l]); if (m) { m.renderOrder = ORDER[l]; m.receiveShadow = true; scene.add(m); } }
   onP(.58); await tick();
   /* pasos de cebra y lineas */
   const mk = new Map(), mq = (cx, cz, a, l, w) => { const k = Math.floor(cx / 400) + '_' + Math.floor(cz / 400); let B = mk.get(k); if (!B) mk.set(k, B = new Buf()); const dx = Math.cos(a) * l / 2, dz = Math.sin(a) * l / 2, ex = -Math.sin(a) * w / 2, ez = Math.cos(a) * w / 2; const i = B.p.length / 3; B.v(cx - dx - ex, 0, cz - dz - ez, 0, 1, 0, 0, 0, white); B.v(cx + dx - ex, 0, cz + dz - ez, 0, 1, 0, 1, 0, white); B.v(cx + dx + ex, 0, cz + dz + ez, 0, 1, 0, 1, 1, white); B.v(cx - dx + ex, 0, cz - dz + ez, 0, 1, 0, 0, 1, white); B.i.push(i, i + 2, i + 1, i, i + 3, i + 2); };
   const cr = W.props.cross; for (let i = 0; i < cr.length; i += 4) { const a = cr[i + 2], w = cr[i + 3]; for (let o = -w / 2 + .5; o < w / 2; o += 1) mq(cr[i] - Math.sin(a) * o, cr[i + 1] + Math.cos(a) * o, a, 3, .5); }
   for (const e of W.edges) {
-    if (e.w < 7 || e.len < 16) continue; const lanes = e.o ? (e.w >= 10 ? [-e.w / 6, e.w / 6] : [0]) : e.w >= 12 ? [-e.w / 4, 0, e.w / 4] : [0];
+    if (e.w < 7 || e.len < 16 || e.tun) continue; const lanes = e.o ? (e.w >= 10 ? [-e.w / 6, e.w / 6] : [0]) : e.w >= 12 ? [-e.w / 4, 0, e.w / 4] : [0];
     for (const off of lanes) for (let s = 7; s < e.len - 7; s += off === 0 && !e.o && e.w >= 12 ? 3 : 6) { const p = along(e, 1, s, off); mq(p.x, p.z, Math.atan2(p.tz, p.tx), off === 0 && !e.o && e.w >= 12 ? 3.1 : 2, .14); }
   }
   for (const B of mk.values()) { const m = B.mesh(GROUND.mark); m.renderOrder = -14; m.receiveShadow = true; scene.add(m); }
@@ -243,7 +245,7 @@ async function buildWorld(rec, onP) {
   for (const C of bbuf.values()) C.forEach((B, i) => { const m = B.mesh(i === 5 ? roofMat : nightMats[i]); if (m) { m.castShadow = m.receiveShadow = true; scene.add(m); } });
   for (const k in SKINS) { const m = SKINS[k].B.mesh(SKINS[k].mat); if (m) { m.castShadow = m.receiveShadow = true; scene.add(m); } }
   onP(.92); await tick();
-  arbolesSur(); props(); landmarks(); sights(); granVia(); plazas(); sur(); casaFuera(); xmas(); buildClubDoor();
+  arbolesSur(); props(); landmarks(); sights(); granVia(); plazas(); sur(); casaFuera(); barrio(); xmas(); buildClubDoor();
   onP(.97); await tick(); buildClub(); buildCasino(); buildCasa();
   const lim = W.lim = LM; for (let i = 0; i < lim.length; i += 2) { const j = (i + 2) % lim.length; addWall(lim[j] / 10, lim[j + 1] / 10, lim[i] / 10, lim[i + 1] / 10); addWall(lim[i] / 10, lim[i + 1] / 10, lim[j] / 10, lim[j + 1] / 10); } // borde del mapa, al final para que nadie lo tome por fachada
 }
@@ -269,11 +271,12 @@ function inst(geo, mat, list, f, shadow) { // reparte instancias por zonas para 
 const pairs = a => { const r = []; for (let i = 0; i < a.length; i += 2) r.push({ x: a[i], z: a[i + 1] }); return r; };
 let sigMesh = [[], []];
 function props() {
-  const P = W.props, trees = pairs(P.tree), lamps = pairs(P.lamp).filter(q => hyp(q.x - SOL.tree[0], q.z - SOL.tree[1]) > 9 && hyp((q.x - SOL.font[0]) / 11, (q.z - SOL.font[1]) / 7) > 1.05 && hyp(q.x - 174.5, q.z - 327.8) > 11), bench = pairs(P.bench), bus = pairs(P.bus);
+  const P = W.props, todos = pairs(P.tree), trees = todos.filter(q => !esPino(q.x, q.z)), pinos = todos.filter(q => esPino(q.x, q.z)), pineG = ['#4f8a4a', '#5a9460', '#6f9f7c'].map(lin), lamps = pairs(P.lamp).filter(q => hyp(q.x - SOL.tree[0], q.z - SOL.tree[1]) > 9 && hyp((q.x - SOL.font[0]) / 11, (q.z - SOL.font[1]) / 7) > 1.05 && hyp(q.x - 174.5, q.z - 327.8) > 11), bench = pairs(P.bench), bus = pairs(P.bus);
   const crown = new THREE.IcosahedronGeometry(1, 1), pa = crown.attributes.position; for (let i = 0; i < pa.count; i++) { const k = 1 + .09 * Math.sin(pa.getX(i) * 5 + 1) * Math.cos(pa.getY(i) * 4) + .06 * Math.sin(pa.getZ(i) * 7); pa.setXYZ(i, pa.getX(i) * k * 2.1, pa.getY(i) * k * 2.3 + 5.4, pa.getZ(i) * k * 2.1); } crown.computeVertexNormals();
   const tg = mergeG([[crown, '#ffffff'], [new THREE.CylinderGeometry(.13, .22, 4, 6), '#8a705c', new M4().makeTranslation(0, 2, 0)]]);
   const greens = ['#5f8f3e', '#4d7d38', '#7a9a45', '#93983f', '#3f6e3a', '#a88a3a'].map(lin);
   inst(tg, vMat.clone(), trees, (o, i, q) => { const s = .75 + noise(i) * .65; o.scale.set(s, s * (.9 + noise(i + 9) * .3), s); o.rotation.y = noise(i + 3) * 6; addPost({ x: q.x, z: q.z, r: .32, k: 't' }); return greens[(noise(i * 7) * 6) | 0]; }, true);
+  inst(prims([['c', .3, 2, .3, 0, 1, 0, '#8a6a50'], ['k', 3.9, 3.2, 3.9, 0, 2.9, 0, '#8fa88a'], ['k', 3.1, 2.9, 3.1, 0, 4.7, 0, '#a5bea0'], ['k', 2.2, 2.6, 2.2, 0, 6.4, 0, '#bcd4b6'], ['k', 1.2, 2, 1.2, 0, 7.9, 0, '#d2e6cc']]), vMat.clone(), pinos, (o, i, q) => { const s = .7 + noise(i * 3) * .7; o.scale.set(s, s * (.9 + noise(i + 9) * .35), s); o.rotation.y = noise(i + 3) * 6; addPost({ x: q.x, z: q.z, r: .32, k: 't' }); return pineG[(noise(i * 7) * 3) | 0]; }, true);
   inst(prims([['p', .16, 5.2, .16, 0, 2.6, 0, '#23302b'], ['p', .4, .7, .4, 0, .35, 0, '#1c2723'], ['k', .7, .3, .7, 0, 5.95, 0, '#1c2723'], ['b', 1, .05, .05, 0, 4.6, 0, '#23302b']]), vMat, lamps, (o, i, q) => { q.k = 'l'; q.r = .16; addPost(q); });
   const hm = new THREE.MeshBasicMaterial({ color: '#fff' }); inst(prims([['o', .5, .6, .5, 0, 5.5, 0, '#fff']]), hm, lamps, () => { });
   nightThings.push(n => hm.color.set(n > .4 ? '#ffd9a0' : '#c9c9c0').convertSRGBToLinear());
@@ -293,7 +296,7 @@ let sigT = 0; const isRed = g => { const p = sigT % 20; return g === 0 ? p > 8.5
 function sigUpdate(dt) { sigT += dt; sigMesh.forEach((m, g) => { if (!m.length) return; const r = isRed(g), a = isAmber(g); m[0].color.set(r ? '#ff2a1a' : '#300'); m[1].color.set(a ? '#ffb000' : '#321f00'); m[2].color.set(!r && !a ? '#1aff6a' : '#022a10'); }); }
 const segGrid = new Map();
 function nearEdge(x, z, max = 160, named, maxC = 9) {
-  if (!segGrid.size) W.edges.forEach(e => { for (let s = 0; s <= e.len; s += 12) { const p = along(e, 1, s, 0), k = key(Math.floor(p.x / 40), Math.floor(p.z / 40)); let a = segGrid.get(k); if (!a) segGrid.set(k, a = new Set()); a.add(e); } });
+  if (!segGrid.size) W.edges.forEach(e => { if (e.tun) return; for (let s = 0; s <= e.len; s += 12) { const p = along(e, 1, s, 0), k = key(Math.floor(p.x / 40), Math.floor(p.z / 40)); let a = segGrid.get(k); if (!a) segGrid.set(k, a = new Set()); a.add(e); } });
   let best = null, bd = 1e9, bs = 0; const cx = Math.floor(x / 40), cz = Math.floor(z / 40);
   for (let R = 0; R * 40 < max + 40; R++) {
     for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) { if (Math.max(Math.abs(a), Math.abs(b)) !== R) continue; const S = segGrid.get(key(cx + a, cz + b)); if (S) for (const e of S) { if (named && e.n < 0 || e.c > maxC) continue; const [d, s] = proj(e, x, z); if (d < bd) { bd = d; best = e; bs = s; } } }

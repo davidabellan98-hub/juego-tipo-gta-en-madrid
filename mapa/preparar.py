@@ -7,10 +7,10 @@ LON0,LAT0=-3.7050,40.4198
 KX=111320*math.cos(math.radians(LAT0)); KY=110950
 P=lambda x,y,z=None:((x-LON0)*KX,-(y-LAT0)*KY)
 def g(b): return transform(P,wkb.loads(b))
-W,N=P(-3.7150,40.4262); E,S1=P(-3.6848,40.4138); S=3330
-# el centro entero y un brazo hacia el sur: Paseo del Prado, Atocha, Delicias y Legazpi
-SUR=Polygon([(560,600),(620,1150),(600,2000),(640,2560),(560,2860),(425,3035),(560,S),(1190,S),(1190,2880),(1290,2700),(1290,1960),(1640,1960),(1640,1560),(1500,1330),(1500,600)])
-AREA=unary_union([box(W,N,E,S1),SUR]); DENTRO=AREA.buffer(-9,join_style=2); print('area',[round(v) for v in AREA.bounds])
+W,N=P(-3.7150,40.4262); E1,S1=P(-3.6848,40.4138)
+# el centro entero y un brazo hacia el sur: Paseo del Prado, Atocha, Delicias, Legazpi, Mendez Alvaro y el parque del Planetario
+SUR=Polygon([(560,600),(620,1150),(600,2000),(640,2560),(560,2860),(425,3035),(560,3330),(1085,3330),(1195,3660),(1335,3660),(1600,3420),(1600,3660),(1975,3660),(2100,3395),(2100,2600),(1960,2410),(1800,2190),(1715,2085),(1640,1960),(1640,1560),(1500,1330),(1500,600)])
+AREA=unary_union([box(W,N,E1,S1),SUR]); W,N,E,S=AREA.bounds; DENTRO=AREA.buffer(-9,join_style=2); print('area',[round(v) for v in AREA.bounds])
 nm=lambda x:(x.get('names') or {}).get('primary')
 H=lambda s:int(hashlib.md5(s.encode()).hexdigest()[:8],16)
 def polys(q):
@@ -35,8 +35,9 @@ for r in allseg:
     r['g']=g(r['geometry'])
     if not r['g'].intersects(AREA): continue
     lv=min([z['value'] for z in (r['level_rules'] or [])]+[0])
+    c=r['class']; r['tun']=nm(r)=='Avenida del Planetario' and flag(r,'is_tunnel') # el tunel bajo el parque: solo cuenta para ir de una boca a la otra
+    if r['tun']: roads.append(r); continue
     if lv<0: continue
-    c=r['class']
     if c in DR and not flag(r,'is_tunnel'): roads.append(r)
     elif c in PE and not flag(r,'is_indoor'): peds.append(r)
 def heading(r):
@@ -71,13 +72,13 @@ for r in roads:
     if not(f and b) and r['class'] in('trunk','primary','secondary') : base=11.5
     if not(f and b) and r['class']=='tertiary' and nm(r)!='Gran Vía': base=8
     w=max(3.6,min(base,2*clear(ln)*.66)); r['w']=w
-    rb.append(ln.buffer(w/2,quad_segs=4))
+    if not r['tun']: rb.append(ln.buffer(w/2,quad_segs=4))
     cs=sorted([c for c in r['connectors'] if cnt[c['connector_id']]>1 or c['at'] in(0,1)],key=lambda c:c['at'])
     for a,z in zip(cs,cs[1:]):
         if (z['at']-a['at'])*L<.3: continue
         s=substring(ln,a['at'],z['at'],normalized=True).simplify(.25)
         n1=nid(a['connector_id'],Point(s.coords[0]));n2=nid(z['connector_id'],Point(s.coords[-1]))
-        edges.append(dict(a=n1,b=n2,w=round(w,1),o=0 if f and b else(1 if f else -1),c=CL.index(r['class']),n=nidx(nm(r)),p=s))
+        edges.append(dict(a=n1,b=n2,w=round(w,1),o=0 if f and b else(1 if f else -1),c=CL.index(r['class']),n=nidx(nm(r)),p=s,t=r['tun']))
 pe=[];pb=[]
 for r in peds:
     ln=r['g'];c=r['class'];w=PE[c]
@@ -87,10 +88,10 @@ for r in peds:
     pb.append(ln.buffer(w/2,quad_segs=3))
     pe.append((ln.simplify(.4),w,nidx(nm(r)) if c=='pedestrian' else -1))
 road=unary_union(rb)
-cut=unary_union([r['g'].buffer(min(r['w']/2,3.2),cap_style=2) for r in roads]+[r['g'].buffer(1.8,cap_style=2) for r in peds if r['class'] in('pedestrian','footway')and flag(r,'is_tunnel')or r['class']=='pedestrian'])
+cut=unary_union([r['g'].buffer(min(r['w']/2,3.2),cap_style=2) for r in roads if not r['tun']]+[r['g'].buffer(1.8,cap_style=2) for r in peds if r['class'] in('pedestrian','footway')and flag(r,'is_tunnel')or r['class']=='pedestrian'])
 print('edges',len(edges),'nodes',len(nodes),'ped',len(pe))
 # ---------- buildings
-gv=unary_union([r['g'] for r in roads if nm(r)=='Gran Vía']); big=unary_union([r['g'] for r in roads if r['class'] in('trunk','primary','secondary','tertiary')])
+gv=unary_union([r['g'] for r in roads if nm(r)=='Gran Vía']); big=unary_union([r['g'] for r in roads if not r['tun'] and r['class'] in('trunk','primary','secondary','tertiary')])
 PAL=['#e8d9b8','#dcc59a','#e9cfa9','#d9b48f','#e6c3a3','#cfa98a','#efe6d2','#d8d0c0','#c9b79c','#e2b99a','#c98f72','#b9b3a6','#f0e2c4','#d6a582']
 GP=['#e6ddca','#d9ceb8','#cfc4b0','#efe7d8','#c9bca6','#ddd0ba']
 def hexc(s,d):
@@ -172,7 +173,7 @@ print('buildings',len(out),'walls',sum(len(r)//2 for o in out for r in o['p']))
 for w in['Torre de Madrid','Edificio España','Edificio Carrión','Edificio Metrópolis','Telefónica','Puerta de Alcalá','Palacio de Cibeles','Palacio Real de Madrid','Real Casa de Correos']:
     z=[o for o in out if o.get('n')==w]; print(w,len(z),[ (o['h'],o.get('m',0),o['p'][0][0]/10,o['p'][0][1]/10,o.get('r')) for o in z][:3], max([o['h'] for o in z],default=None))
 print([ (o['h'],o.get('n')) for o in sorted(out,key=lambda o:-o['h'])[:14]])
-allb=unary_union([Polygon(list(zip(o['p'][0][::2],o['p'][0][1::2]))) for o in out if o.get('m',0)<2.5]) 
+allb=unary_union([Polygon(list(zip(o['p'][0][::2],o['p'][0][1::2]))).buffer(0) for o in out if o.get('m',0)<2.5]) 
 allb=transform(lambda x,y:(x/10,y/10),allb)
 # ---------- ground
 lu=load('land_use',['subtype','class','names','geometry']);wt=load('water',['subtype','class','names','level','geometry']);inf=load('infrastructure',['subtype','class','names','geometry']);la=load('land',['subtype','class','geometry'])
@@ -181,7 +182,7 @@ grass=unary_union([q.buffer(0) for z in lu if z['subtype'] in('horticulture','ma
 plaza=unary_union([q.buffer(0) for z in lu if z['subtype']=='pedestrian' for q in[g(z['geometry'])] if A(q) and q.intersects(AREA)]+pb)
 water=unary_union([q.buffer(0) for z in wt if (z['level'] or 0)>=0 and z['subtype']!='river' for q in[g(z['geometry'])] if A(q) and q.intersects(AREA)]+[q.buffer(0) for z in inf if z['class']=='fountain' for q in[g(z['geometry'])] if A(q)])
 road=road.intersection(AREA).difference(allb.buffer(.5)); kerb=road.buffer(.35)
-plaza=plaza.intersection(AREA); grass=grass.intersection(AREA).difference(plaza)
+plaza=plaza.intersection(AREA); grass=grass.intersection(AREA).difference(plaza); water=water.intersection(AREA)
 T=240
 def tiles(q,k,tol):
     res=[]
@@ -199,7 +200,7 @@ def tiles(q,k,tol):
 gr=tiles(grass,'grass',.4)+tiles(plaza,'plaza',.3)+tiles(kerb,'kerb',.12)+tiles(road,'road',.12)+tiles(water,'water',.2)
 print('ground',collections.Counter(o['l'] for o in gr))
 # ---------- props
-et=STRtree([e['p'] for e in edges]); rp=prep(road)
+et=STRtree([e['p'] if not e['t'] else Point(-9e3,-9e3) for e in edges]); rp=prep(road)
 def pts(rows,cl):
     r=[]
     for z in rows:
@@ -222,7 +223,7 @@ bench=[q for q in pts(inf,'bench') if okp(q)];bus=[q for q in pts(inf,'bus_stop'
 # extra lamps where the map has none on main streets
 lt=[(q.x,q.y) for q in lamp]
 for e in edges:
-    if e['c']<=4 and e['p'].length>20:
+    if e['c']<=4 and e['p'].length>20 and not e['t']:
         s=8
         while s<e['p'].length-6:
             a=e['p'].interpolate(s-.5);b=e['p'].interpolate(s+.5);dx,dy=b.x-a.x,b.y-a.y;l=math.hypot(dx,dy) or 1
@@ -239,9 +240,26 @@ print('trees',len(tr),'lamps',len(lamp),'cross',len(cr),'signal nodes',len(sn),'
 rec=[dict(k='meta',b=[round(v,1) for v in(W,N,E,S)],lim=[round(v*10) for xy in list(AREA.buffer(-7.5,join_style=2).exterior.coords)[:-1] for v in xy],names=names,origin=[LON0,LAT0],src='© OpenStreetMap contributors, Overture Maps Foundation (ODbL)')]
 rec.append(dict(k='nodes',p=[v for _,x,y in nl for v in(x,y)],s=sorted(sn)))
 fl=lambda s:[round(v*10) for xy in s.coords for v in xy]
-for e in edges: rec.append(dict(k='e',a=e['a'],b=e['b'],w=e['w'],o=e['o'],c=e['c'],n=e['n'],p=fl(e['p']),**({} if DENTRO.contains(e['p']) else {'u':1}))) # u: se sale del mapa
+for e in edges: rec.append(dict(k='e',a=e['a'],b=e['b'],w=e['w'],o=e['o'],c=e['c'],n=e['n'],p=fl(e['p']),**({} if DENTRO.contains(e['p']) else {'u':1}),**({'t':1} if e['t'] else {}))) # u: se sale del mapa
 for ln,w,n in pe:
     if ln.length>12 and AREA.contains(ln): rec.append(dict(k='w',w=round(w,1),n=n,p=fl(ln)))
+# via del tren al aire, pistas de deporte y zonas de juego
+ab5=allb.buffer(.5); lineas=lambda q:[] if q.is_empty else [q] if q.geom_type=='LineString' else [p for p in getattr(q,'geoms',[]) if p.geom_type=='LineString']
+ZV=box(1000,2000,1720,S)
+for r in allseg:
+    if r['subtype']!='rail' or r['class']=='subway' or flag(r,'is_tunnel') or min([z['value'] for z in (r['level_rules'] or [])]+[0])<0: continue
+    ln=g(r['geometry'])
+    if ln.intersects(ZV):
+        for q in lineas(ln.intersection(ZV).intersection(AREA).difference(ab5)):
+            if q.length>14: rec.append(dict(k='v',p=fl(q.simplify(.2))))
+for z in lu:
+    if z['class'] in('pitch','playground') and A(q:=g(z['geometry'])) and AREA.contains(q) and q.centroid.y>1900:
+        for p in polys(q.difference(ab5).simplify(.4)):
+            if p.area>60: rec.append(dict(k='f',f=z['class'],p=fl(p.exterior)))
+for z in la:
+    if z['class']=='wood' and A(q:=g(z['geometry'])) and q.intersects(AREA) and q.centroid.y>1900:
+        for p in polys(q.intersection(AREA).simplify(1)):
+            if p.area>200: rec.append(dict(k='f',f='wood',p=fl(p.exterior)))
 rec+=gr+out
 rec.append(dict(k='props',tree=flat(tr),lamp=flat(lamp),bench=flat(bench),bus=flat(bus),cross=[v for c in cr for v in c]))
 open('../map.json','w').write('[\n'+',\n'.join(json.dumps(r,separators=(',',':'),ensure_ascii=False) for r in rec)+'\n]\n')

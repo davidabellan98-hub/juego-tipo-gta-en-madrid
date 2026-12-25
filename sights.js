@@ -43,7 +43,7 @@ function makeSkins() {
 }
 function skinOf(o) { const n = o.n || '', x = o.p[0][0] / 10, z = o.p[0][1] / 10, mk = monteraSkin(o, x, z); if (mk) return mk;
   if (/^Presidencia de la Com/.test(n)) return SKINS.correos; if (/Palacio de Cibeles/.test(n)) return SKINS.cibeles; if (/^FNAC/.test(n)) return SKINS.fnac; if (/Palacio de la Prensa/.test(n)) return SKINS.prensa;
-  if (/^El Corte/.test(n) && x > -50 && x < 14 && z > -14 && z < 62) return SKINS.eci; if (o.h > 6 && x > -128 && x < -88 && z > -32 && z < 14) return SKINS.cine; const pl = plazaSkin(o, x, z) || surSkin(o, x, z); if (pl) return pl; const g = gvCerca(x, z); return g && g[2] < 24 ? gvSkin(o, x, z) : null; }
+  if (/^El Corte/.test(n) && x > -50 && x < 14 && z > -14 && z < 62) return SKINS.eci; if (o.h > 6 && x > -128 && x < -88 && z > -32 && z < 14) return SKINS.cine; const pl = plazaSkin(o, x, z) || surSkin(o, x, z) || barrioSkin(o, x, z); if (pl) return pl; const g = gvCerca(x, z); return g && g[2] < 24 ? gvSkin(o, x, z) : null; }
 
 /* ---------- piezas comunes ---------- */
 // lamina pintada y pegada a la pared a->b (la normal mira hacia fuera). lit: 0 pintura, 1 luz propia
