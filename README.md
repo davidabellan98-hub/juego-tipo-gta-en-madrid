@@ -1,6 +1,6 @@
 # juego-tipo-gta-en-madrid
 
-**Madrid Canalla**: un juego de mundo abierto en el navegador, ambientado en Madrid, de Gran Vía a Legazpi y el parque del Planetario, con calles y edificios sacados de mapas reales. Conducir, encargos, taxi, policía, armas, la discoteca Gunilla, un casino donde apostar los euros del juego y dos deportivos modelados al detalle: un Ferrari 488 GTB y un Lamborghini Aventador.
+**Madrid Canalla**: un juego de mundo abierto en el navegador, ambientado en Madrid, de Gran Vía a Legazpi y el parque del Planetario, con calles y edificios sacados de mapas reales. Conducir, encargos, taxi, policía, armas, la discoteca Gunilla, un casino donde apostar los euros del juego motos que se pueden coger y dos deportivos modelados al detalle: un Ferrari 488 GTB y un Lamborghini Aventador.
 
 ## Jugar
 
@@ -10,7 +10,7 @@ Hace falta un servidor web sencillo (abrir `index.html` con doble clic no funcio
 python3 -m http.server 8000
 ```
 
-y abre <http://localhost:8000>. Los controles están en el menú del juego.
+y abre <http://localhost:8000>. Los controles están en el menú del juego. En coche o moto, R cambia de emisora y L pasa de luces automáticas a largas y a apagadas.
 
 ## Qué hay en cada archivo
 
@@ -31,7 +31,9 @@ y abre <http://localhost:8000>. Los controles están en el menú del juego.
 | `gente.js` | Cómo se dibujan las personas: piezas de cuerpo y ropa, colores y articulaciones |
 | `gente.json` | Los modelos y texturas de las personas ya preparados |
 | `personas/` | Programas que generan `gente.json` a partir de los recursos libres de MakeHuman |
-| `sonido.js` | Claxon y sirenas, sintetizados al momento |
+| `sonido.js` | Claxon, sirenas y la emisora de techno, sintetizados al momento |
+| `luces.js` | Luces de los vehículos: haz de cruce y largas que ilumina suelo, fachadas y gente, sombras de lo que se pone delante, freno, marcha atrás, intermitentes y destellos de la policía |
+| `motos.js` | Motos aparcadas que se pueden coger: modelos, postura de quien conduce, inclinación en curva y caídas |
 | `casino.js` | Casino Gran Vía por dentro: ruleta, blackjack y tragaperras |
 | `arms.js` | Armas, mochila y armerías |
 | `game.js` | Coches, policía, encargos, controles y guardado |
@@ -53,7 +55,7 @@ npx playwright install chromium
 node estrellas.js
 ```
 
-Cada archivo se ejecuta por separado y deja sus capturas en `pruebas/capturas/`. `atascos.js` necesita un argumento: `node atascos.js despues`. `exoticos.js` tiene varios modos: `juego`, `coste`, `movil`, `fallo` y `fotos` (`node exoticos.js fotos ferrari-tresd lambo-cola-22`). `gran-via.js` tiene los modos `juego`, `movil` y `fallo`; `sur.js`, los modos `casa`, `mapa`, `movil` y `fallo`; `barrio.js`, los modos `escalera`, `tunel` y `movil`; `manzana.js`, los modos `pasos`, `trafico` y `movil`. `multi.js` abre varias pestañas con una sala simulada, en los modos `juntos`, `coche` y `fallos`. `personajes.js` tiene además el modo `fallo`, que comprueba que se puede jugar sin `gente.json`, y `sonido.js` deja en `capturas/` los sonidos en `.wav`. Cada prueba abre hasta cuatro navegadores: mejor no lanzar más de dos a la vez.
+Cada archivo se ejecuta por separado y deja sus capturas en `pruebas/capturas/`. `atascos.js` necesita un argumento: `node atascos.js despues`. `exoticos.js` tiene varios modos: `juego`, `coste`, `movil`, `fallo` y `fotos` (`node exoticos.js fotos ferrari-tresd lambo-cola-22`). `gran-via.js` tiene los modos `juego`, `movil` y `fallo`; `sur.js`, los modos `casa`, `mapa`, `movil` y `fallo`; `barrio.js`, los modos `escalera`, `tunel` y `movil`; `manzana.js`, los modos `pasos`, `trafico` y `movil`. `multi.js` abre varias pestañas con una sala simulada, en los modos `juntos`, `coche`, `moto` y `fallos`. `personajes.js` tiene además el modo `fallo`, que comprueba que se puede jugar sin `gente.json`, y `sonido.js` deja en `capturas/` los sonidos en `.wav`. Cada prueba abre hasta cuatro navegadores: mejor no lanzar más de dos a la vez.
 
 ## Rehacer el mapa
 

@@ -95,6 +95,7 @@ function mpStep(dt) {
   }
 }
 function mpDraw(t, beat) { if (RED.sala) for (const j of mpOtros()) if (j.s && j.s.st < 3 && j.s.room === (G.inside ? G.room : '')) drawH(j.h, t, beat); }
+function mpJinetes() { if (RED.sala) for (const j of mpOtros()) if (j.s && !j.s.room) { if (j.s.st === 3 && j.car && j.car.T.moto && !j.car.burnt) motoJinete(j.h, j.car); else if (j.s.st === 4 && j.s.con === RED.yo && P.car && P.car.T.moto) { j.h.x = P.x; j.h.z = P.z; motoJinete(j.h, P.car, 1); } } }
 const mpV = new THREE.Vector3();
 function mpTags() { // nombre y vida encima de cada amigo
   for (const j of RED.J.values()) {

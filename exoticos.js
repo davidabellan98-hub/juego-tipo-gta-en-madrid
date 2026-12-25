@@ -22,6 +22,8 @@ async function exoLoad() {
       }
     }
     EXO.m[c.nombre] = { g, ejes: c.ejes, piv: c.pivotes };
+    const T = TYPES[c.nombre].luz, centro = q => { const p = q.attributes.position, r = [0, 0, 0]; let n = 0; for (let i = 0; i < p.count; i++) if (Math.abs(p.getX(i)) > .4) { n++; r[0] += Math.abs(p.getX(i)); r[1] += p.getY(i); r[2] += p.getZ(i); } return n && r.map(v => v / n); }; let q; // dónde están de verdad los faros y los pilotos
+    if (g.caja.R && (q = centro(g.caja.R))) { [T.tx, T.ty, T.tz] = q; T.tz -= .06; T.jy = T.ty; T.jz = T.tz; } if (g.caja.F && (q = centro(g.caja.F))) { [T.fx, T.fy, T.fz] = q; T.fz += .1; T.fy += .03; T.ix = T.fx; T.iy = T.fy; T.iz = T.fz; }
   }
   exoMats(); EXO.on = true;
 }
@@ -46,7 +48,6 @@ function exoMats() {
   EXO.mats = {
     S, day, dark, V: std({ color: '#04070a', roughness: .04, metalness: .1, transparent: true, opacity: .55, depthWrite: false }), C: std({ color: '#dfe8ee', roughness: .03, transparent: true, opacity: .16, depthWrite: false }),
     F: [new THREE.MeshBasicMaterial({ color: '#8b9096' }), new THREE.MeshBasicMaterial({ color: '#fffaf0' })], R: ['#5a0606', '#c40f0b', '#ff3a26'].map(c => new THREE.MeshBasicMaterial({ color: c })),
-    halo: new THREE.SpriteMaterial({ map: tex(cv(64, 64, g => { const k = g.createRadialGradient(32, 32, 0, 32, 32, 32); k.addColorStop(0, '#fffaf0'); k.addColorStop(.12, '#fff2d0'); k.addColorStop(.3, '#6b6350'); k.addColorStop(.6, '#1c1a14'); k.addColorStop(1, '#000'); g.fillStyle = k; g.fillRect(0, 0, 64, 64); }), false), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false, fog: false }),
     sh: new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), burnt: new THREE.MeshLambertMaterial({ color: '#14110f' }),
   };
 }
@@ -65,7 +66,6 @@ function exoNew(type) {
   for (const s of [1, -1]) for (const [k, t] of [[0, 'Del'], [1, 'Tras']]) { const hub = new THREE.Group(), w = new THREE.Group(), cal = new THREE.Group(); hub.position.set(s * M.ejes.x[k], M.ejes.r[k], M.ejes.z[k]); w.rotation.order = 'YXZ'; if (s < 0) { w.rotation.y = PI; } put('rueda' + t, w); put('pinza' + t, cal); cal.scale.x = s; hub.add(w, cal); near.add(hub); v.w.push([hub, w, s, k, M.ejes.r[k]]); }
   far.add(v.fp = new THREE.Mesh(M.g.lejos.P, v.paint), v.fs = new THREE.Mesh(M.g.lejos.S, m.S)); v.lw = v.w.map(([hub, , s, k]) => { const o = new THREE.Mesh(EXO.lw || (EXO.lw = prims([['c', .68, .28, .68, 0, 0, 0, '#141416', 0, 0, PI / 2], ['c', .46, .285, .46, 0, 0, 0, '#74777d', 0, 0, PI / 2]])), vMat); o.position.copy(hub.position); far.add(o); return o; });
   const sh = new THREE.Mesh(M.g.lejos.P, m.sh), s2 = new THREE.Mesh(M.g.lejos.S, m.sh); sh.castShadow = s2.castShadow = true; near.add(sh, s2); v.fp.castShadow = true;   // la sombra la da la versión sencilla
-  v.halo = [1, -1].map(s => { const o = new THREE.Sprite(m.halo); o.position.set(s * .72, type === 'lambo' ? .62 : .7, type === 'lambo' ? 1.95 : 1.9); o.scale.set(.55, .55, 1); root.add(o); return o; });
   const y0 = type === 'lambo' ? .1 : .14; v.dr = [new THREE.Mesh(exoDriver(PLAYER, 1, y0), vMat), new THREE.Mesh(exoDriver({ skin: '#c98f6a', hair: '#2a1c14', top: '#e9e6df', leg: '#23262e' }, 0, y0), vMat)]; near.add(...v.dr); return v;
 }
 const EXO_K = { ferrari: g => [0, -g[1] * 1.05 * g[0], 0], lambo: g => [g[0] * 1.08, -g[1] * g[0] * .16, 0] };   // de bisagra o de tijera
@@ -74,9 +74,9 @@ function exoDraw(c, Rm) {
   if (!EXO.on) return false; const L = EXO.pool[c.type], v = L[EXO.n[c.type]] || (L.push(exoNew(c.type)), L[L.length - 1]), m = EXO.mats; EXO.n[c.type]++;
   v.root.visible = true; v.root.matrix.copy(Rm); v.root.matrixWorldNeedsUpdate = true; const d = Math.hypot(camera.position.x - c.x, camera.position.y - c.y, camera.position.z - c.z), near = d < (TOUCH ? 24 : G.hi ? 48 : 30); v.near.visible = near; v.far.visible = !near; const b = !!c.burnt;
   v.paint.color.set(b ? '#100d0b' : c.col).convertSRGBToLinear(); v.paint.envMap = EXO.env; v.paint.envMapIntensity = b ? .1 : EXO.i * 1.15; v.paint.roughness = b ? 1 : TOUCH ? .26 : c.hp < 50 ? .65 : .42; if (!TOUCH) v.paint.clearcoat = b ? 0 : clamp(c.hp / 60, .2, 1);
-  const used = c === P.car || c.ai && !b, lit = !b && (used || !c.parked), on = lit && night > .15 && (camera.position.x - c.x) * Math.sin(c.yaw) + (camera.position.z - c.z) * Math.cos(c.yaw) > 2; for (const o of v.halo) o.visible = on;
+  const lz = c.luz || {}, lit = !b && (lz.f > .3 || lz.dia > 0);
   if (!near) { v.fs.material = b ? m.burnt : m.S; for (let i = 0; i < 4; i++) v.lw[i].rotation.set(c.spin, v.w[i][3] ? 0 : c.st, 0, 'YXZ'); return true; }
-  for (const o of v.glass) o.visible = !b; for (const o of v.S) if (o.parent === v.near) o.material = b ? m.burnt : m.S; for (const o of v.F) o.material = m.F[lit ? 1 : 0]; const rl = !lit ? 0 : (c.brk || 0) > G.t ? 2 : night > .15 ? 1 : 0; for (const o of v.R) o.material = m.R[rl];
+  for (const o of v.glass) o.visible = !b; for (const o of v.S) if (o.parent === v.near) o.material = b ? m.burnt : m.S; for (const o of v.F) o.material = m.F[lit ? 1 : 0]; const rl = b ? 0 : lz.b > .4 ? 2 : lz.r > .3 ? 1 : 0; for (const o of v.R) o.material = m.R[rl];
   for (const [hub, w, s, k] of v.w) { hub.rotation.y = k ? 0 : c.st; w.rotation.x = c.spin * s; }
   const a = c.puerta ? exoOpen(G.t - c.puerta) : 0; for (const [g, s] of v.ds) { const q = EXO_K[c.type]([s === (c.lado || 1) ? a : 0, s]); g.rotation.set(q[0], q[1], q[2]); } if (c.puerta && G.t - c.puerta > 2) c.puerta = 0;
   v.dr[0].visible = c === P.car; v.dr[1].visible = c !== P.car && !!c.ai && !b; return true;

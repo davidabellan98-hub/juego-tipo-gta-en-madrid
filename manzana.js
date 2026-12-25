@@ -127,6 +127,6 @@ function manzana() {
   O.pieza([['b', 4.6, 15, 1, 0, 7.5, .5, '#f3f2ee'], ...Array.from({ length: 5 }, (_, f) => ['b', 4, 2.2, .06, 0, 2.2 + f * 2.8, 1.01, '#a9bcc4']), ...Array.from({ length: 5 }, (_, f) => [-1, 0, 1].map(a => ['b', .12, 2.3, .1, a, 2.2 + f * 2.8, 1.03, '#f7f6f2'])).flat()], 1168.95, 2684, -PI / 2 - .045);
   for (const [b, o] of [[BANDAS[0], 14], [BANDAS[1], 30]]) for (let s = o; s < b.l; s += 34) { const [x, z] = b.P(s, BORDE + b.w + .5); if (!libre(x, z, .2)) continue; O.pieza([['c', .16, 8, .16, 0, 4, 0, '#a9aeb0'], ['b', .1, .1, 1.2, 0, 8.25, .5, '#a9aeb0', 0, -.5], ['b', .1, .1, 1.6, 0, 8.55, 1.7, '#a9aeb0'], ['b', .3, .14, .8, 0, 8.55, 2.7, '#d3d6d4']], x, z, dir(-b.nx, -b.nz)); addPost({ x, z, r: .14, k: 'b' }); }
   // fila de motos junto a la zona de juegos
-  { const b = BANDAS[1]; for (let i = 0; i < 9; i++) { const [x, z] = b.P(113 + i * 1.1, BORDE + 3.1); if (libre(x, z, .3)) { O.pieza(moto(['#1c1c1e', '#c8102e', '#2a4a8a', '#e9e9e4', '#3a3a3c'][i % 5]), x, z, dir(b.nx, b.nz) + .3); addPost({ x, z, r: .42, k: 'b' }); } } }
+  { const b = BANDAS[1]; for (let i = 0; i < 9; i++) { const [x, z] = b.P(113 + i * 1.1, BORDE + 3.1); if (libre(x, z, .3)) { motoSitio(x, z, dir(b.nx, b.nz) + .3, ['#1c1c1e', '#c8102e', '#2a4a8a', '#e9e9e4', '#3a3a3c'][i % 5]); } } }
   O.lista(300);
 }

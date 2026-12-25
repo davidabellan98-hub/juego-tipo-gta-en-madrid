@@ -32,3 +32,31 @@ function sonSirena(ac, dst, eco, k = 0) {
   for (const m in M) { const q = ac.createOscillator(), a = ac.createGain(); q.setPeriodicWave(W[m]); q.frequency.value = M[m][2]; a.gain.value = 0; q.connect(a); a.connect(o.frequency); a.connect(o2.frequency); q.start(); L[m] = a; } o2.detune.value = 4; o.start(); o2.start(); let modo = '';
   const S = { car: null, modo(m, t = ac.currentTime) { if (m === modo) return; modo = m; for (const j in L) L[j].gain.setTargetAtTime(j === m ? M[j][1] * (1 + k * .012) : 0, t, .02); for (const q of [o, o2]) q.frequency.setTargetAtTime(M[m][0] * (1 + k * .017), t, .02); }, pon(v, pan, lej, dop, t = ac.currentTime) { g.gain.setTargetAtTime(v, t, .07); if (s) s.pan.setTargetAtTime(pan, t, .08); lp.frequency.setTargetAtTime(5200 * (1 - .8 * lej), t, .1); const d = clamp(1200 * Math.log2(dop), -220, 220); o.detune.setTargetAtTime(d, t, .1); o2.detune.setTargetAtTime(d + 4, t, .1); } }; S.modo('lamento', 0); return S;
 }
+/* ---------- Polígono FM: techno de nave industrial, compuesto al vuelo ---------- */
+const TEC = {};
+function sonTecno(ac, dst, i, t) {
+  if (TEC.ac !== ac) { // bombo saturado, eco a tres semicorcheas y reverberación larga de nave
+    TEC.ac = ac; const n = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = n.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1; TEC.n = n;
+    const cu = new Float32Array(257); for (let k = 0; k < 257; k++) cu[k] = Math.tanh((k / 128 - 1) * 2.4); TEC.sat = ac.createWaveShaper(); TEC.sat.curve = cu; const gs = ac.createGain(); gs.gain.value = .8; TEC.sat.connect(gs).connect(dst); TEC.duck = ac.createGain(); TEC.duck.connect(dst);
+    const e = TEC.eco = ac.createGain(), q = ac.createDelay(1), fb = ac.createGain(), hp = ac.createBiquadFilter(); q.delayTime.value = 60 / 136 * .75; fb.gain.value = .48; hp.type = 'bandpass'; hp.frequency.value = 1300; hp.Q.value = .5; e.connect(q).connect(hp).connect(fb).connect(q); hp.connect(TEC.duck);
+    const ir = ac.createBuffer(2, ac.sampleRate * 1.9 | 0, ac.sampleRate); for (let c = 0; c < 2; c++) { const b = ir.getChannelData(c); for (let k = 0; k < b.length; k++) b[k] = (Math.random() * 2 - 1) * Math.exp(-k / b.length * 6.5); } TEC.rev = ac.createConvolver(); TEC.rev.buffer = ir; const gr = ac.createGain(); gr.gain.value = .3; TEC.rev.connect(gr).connect(TEC.duck);
+    TEC.ac303 = ac.createBiquadFilter(); TEC.ac303.type = 'lowpass'; TEC.ac303.Q.value = 15; const w = ac.createWaveShaper(); w.curve = cu; const ga = ac.createGain(); ga.gain.value = .4; TEC.ac303.connect(w).connect(ga); ga.connect(TEC.duck); ga.connect(e);
+  }
+  const b = i % 16, bar = Math.floor(i / 16) % 64, s16 = 60 / 136 / 4, hz = n => 440 * 2 ** ((n - 69) / 12), br = bar % 32 >= 24 && bar % 32 < 31, corte = bar % 8 === 7 && b >= 12;
+  const osc = (tipo, f, v, l, a, to = dst) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); if (a) o.frequency.exponentialRampToValueAtTime(a[0], t + a[1]); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + l); o.connect(g).connect(to); o.start(t); o.stop(t + l + .02); return g; };
+  const rui = (v, f, l, tipo, Q, to = dst, sube) => { const s = ac.createBufferSource(), q = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = TEC.n; s.loop = true; q.type = tipo; q.frequency.setValueAtTime(f, t); if (sube) q.frequency.exponentialRampToValueAtTime(sube, t + l); q.Q.value = Q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + l); s.connect(q).connect(g).connect(to); s.start(t, Math.random() * .8); s.stop(t + l + .02); return g; };
+  if (b % 4 === 0 && !br && !corte) { osc('sine', 210, 1.05, .34, [44, .075], TEC.sat); rui(.3, 3500, .012, 'highpass', .7); const g = TEC.duck.gain; g.cancelScheduledValues(t); g.setValueAtTime(.28, t); g.linearRampToValueAtTime(1, t + s16 * 2.6); }   // el resto se agacha con cada bombo
+  if (b % 4 && !br) { osc('sine', hz(29), b % 4 === 2 ? .5 : .36, .13, [hz(28), .1], TEC.duck); if (b % 4 === 2) osc('sawtooth', hz(29), .05, .09, 0, TEC.duck); }
+  if (b % 4 === 2) rui(br ? .16 : .5, 7600, .12, 'highpass', .8); else rui([.08, .16, 0, .2][b % 4], 9500, .03, 'highpass', .8);
+  if (bar % 32 >= 8 && !br && b % 4 === 0) rui(.13, 6200, .24, 'bandpass', 1.6);
+  if ((b === 4 || b === 12) && bar % 16 >= 4) { const g = rui(.62, 1500, .15, 'bandpass', 1.1); g.connect(TEC.rev); }
+  if (bar % 4 === 3 && (b === 7 || b === 14 || b === 15)) osc('square', 330 - b * 9, .045, .05, [120, .04], TEC.eco);
+  // linea ácida: abre y cierra el filtro a lo largo de 32 compases
+  const L = [0, 0, 12, 0, 3, 0, 0, 15, 0, 12, 0, -2, 0, 7, 0, 10], S = [1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1], pos = bar % 32 + b / 16;
+  if (bar % 32 >= 4 && S[(b + (bar % 8 > 3 ? 3 : 0)) % 16]) { const ab = .5 - .5 * Math.cos(pos / 32 * 2 * PI), ac2 = b % 3 === 0, f = 190 + ab * 1500 + (br ? (pos - 24) * 260 : 0), o = ac.createOscillator(), g = ac.createGain(), n = hz(41 + L[b] + (bar % 16 > 11 && L[b] < 1 ? 3 : 0)); o.type = 'sawtooth'; o.frequency.setValueAtTime(n * (b % 5 ? 1 : .75), t); o.frequency.exponentialRampToValueAtTime(n, t + .035); g.gain.setValueAtTime(ac2 ? .62 : .4, t); g.gain.setTargetAtTime(0, t + s16 * .7, .02); TEC.ac303.frequency.setValueAtTime(f * (ac2 ? 3.2 : 2), t); TEC.ac303.frequency.exponentialRampToValueAtTime(f, t + s16 * .95); o.connect(g).connect(TEC.ac303); o.start(t); o.stop(t + s16 * 1.4); }
+  // acorde seco con eco
+  if (bar % 2 === 1 && (b === 3 || b === 10) || bar % 8 === 6 && b === 6) for (const n of [53, 56, 60, 63]) { const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 900 + 700 * Math.sin(pos * .4); f.Q.value = 1.2; f.connect(TEC.eco); f.connect(TEC.rev); osc('sawtooth', hz(n), .14, .11, 0, f); }
+  // subida: colchón, redoble y barrido
+  if (br) { if (b === 0) for (const n of [41, 53, 56, 60]) osc('sawtooth', hz(n), .022, 60 / 136 * 4, 0, TEC.rev); const k = (pos - 24) / 7; if (b % (k > .72 ? 1 : k > .4 ? 2 : 4) === 0) rui(.05 + .16 * k, 900 + 1500 * k, .07, 'bandpass', 1.2, dst).connect(TEC.rev); if (bar % 32 === 27 && b === 0) rui(.002, 400, .1, 'highpass', 1); }
+  if (bar % 32 === 0 && b === 0) rui(.3, 5200, 1.6, 'highpass', .6).connect(TEC.rev);
+}
