@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Madrid Canalla</title>
-<meta name="claude:search" content="Juego de mundo abierto en 3D por Madrid, de Gran Vía a Legazpi, con el Paseo del Prado, Atocha y el Paseo de las Delicias, casa propia en Tomás Bretón y el trazado real de Gran Vía (con sus tiendas y teatros portal a portal), Sol, Cibeles, Plaza Mayor con mercado de Navidad, Colón y la Puerta de Alcalá. Se anda, se roban coches (también un Ferrari y un Lamborghini detallados), se compran armas en armerías, hay inventario, se hacen carreras de taxi y misiones, y la policía persigue con estrellas de búsqueda. Estilo low-poly con día y noche, minimapa y GPS. Parecido a GTA, sandbox, conducción, acción.">
+<meta name="claude:search" content="Juego de mundo abierto en 3D por Madrid, de Gran Vía a Legazpi, con el trazado real de las calles: Sol, Cibeles, Plaza Mayor, Colón, Atocha, el Prado, el Planetario y casa propia en Tomás Bretón. Se anda, se roban coches (también un Ferrari y un Lamborghini), se compran armas, se hacen carreras de taxi y misiones, se apuesta en el casino y la policía persigue con estrellas de búsqueda. En solitario o hasta tres jugadores a la vez con un código. Low-poly, con día y noche, minimapa y GPS. Parecido a GTA, sandbox, conducción, acción.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow:wght@500;600;700&display=swap">
 <style>
@@ -78,6 +78,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .trg{background:#1a0a12;border:4px solid #d8ac4c;border-radius:14px;padding:12px;margin-bottom:14px}#tc{width:100%;height:auto;display:block}.tp{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;font-size:17px}.tp div{display:flex;align-items:center;gap:5px}.tp canvas{width:32px;height:32px}
 @media(max-height:480px){#rw{width:150px;height:150px}.bj{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;grid-auto-flow:column;gap:0 16px;padding:8px 14px}.card{width:52px;height:78px}.card b{font-size:21px}.card span{font-size:28px}.cards{min-height:80px;margin:0}#bact{margin-top:8px}#tc{width:min(270px,100%);margin:auto}.trg{padding:6px 12px;margin-bottom:10px}.tp{margin-top:4px}}
 @media(max-width:620px) and (orientation:portrait){.rtop{gap:12px}#rw{width:132px;height:132px}.chip{width:44px;height:44px;border-width:4px;font-size:14px}.chips{gap:6px}.rt{grid-template-columns:repeat(5,minmax(0,1fr))}.rt button{grid-column:var(--r);grid-row:var(--c);min-height:40px}.card{width:60px;height:88px}.card span{font-size:32px}.cards{min-height:92px}}
+.tit{display:flex;flex-wrap:wrap;gap:12px}.go.alt{background:#4a3a68}
+.tag{position:absolute;left:0;top:0;text-align:center;white-space:nowrap;font-size:15px;line-height:1.2}.tag b{display:block}.tag i{display:block;height:5px;margin:2px auto 0;border-radius:3px;box-shadow:0 0 0 1px #0009}
+#multi{background:#1b1030}#multi label,#multi .dos b{display:block;font-weight:700;margin-bottom:6px}#multi input{font:600 18px Barlow,system-ui,sans-serif;color:#fff;background:#0006;border:2px solid #fff6;border-radius:8px;min-height:46px;padding:0 12px;width:100%;user-select:text;-webkit-user-select:text}#multi input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#multi #mpn{max-width:320px}#multi .dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin:20px 0}#multi .dos span{display:flex;gap:8px}#mpk{max-width:120px;text-transform:uppercase;letter-spacing:3px}#mpc,#mpj{background:var(--red);min-height:46px;padding:0 20px;border-radius:8px}#mpc:disabled,#mpj:disabled{background:#574a6b;cursor:wait}#mpt{min-height:24px;color:var(--sun)}
+#mpcode{font:400 clamp(44px,11vw,72px)/1 Bungee,Impact,sans-serif;letter-spacing:6px;user-select:text;-webkit-user-select:text;margin-bottom:10px}#mpl{list-style:none;margin:0 0 18px;padding:0}#mpl li{display:flex;align-items:center;gap:12px;min-height:60px;border-top:1px solid #fff2}#mpl div{flex:1;min-width:0}#mpl b{display:block;border-left:14px solid;padding-left:10px}#mpl span{display:block;padding-left:24px;font-size:15px;font-weight:500}#mpl button{background:#4a3a68;min-height:44px;padding:0 16px;border-radius:8px}#mpf:disabled{opacity:.6;cursor:default}
 .scr{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(24px + var(--t)) calc(24px + var(--r)) calc(24px + var(--b)) calc(24px + var(--l));overflow:auto}
 #title{justify-content:flex-end;background:linear-gradient(180deg,#1b103000 30%,#1b1030e6 82%)}
 #title h1{font-size:clamp(46px,11vw,128px);line-height:.9;text-shadow:0 5px 0 var(--red)}
@@ -115,6 +120,7 @@ small.src{font-size:13px;font-weight:500;opacity:.8;margin-top:16px}
   <div id="obj"><div id="timer"></div><div id="otxt"></div></div>
   <div id="xh" hidden><i></i></div>
   <div id="hint" hidden></div>
+  <div id="tags"></div>
   <div id="toast"><div class="big"></div><p></p></div>
   <div id="pad" hidden><div id="joy"><i></i></div><div id="btns"></div></div>
 </div>
@@ -122,12 +128,12 @@ small.src{font-size:13px;font-weight:500;opacity:.8;margin-top:16px}
   <h1>Madrid<br>Canalla</h1>
   <p>El centro de Madrid con sus calles de verdad. Coge un coche, haz de taxista, acepta encargos turbios y no dejes que te trinquen.</p>
   <div id="load" role="progressbar" aria-label="Carga"><i></i></div>
-  <button class="go" id="play" disabled>Cargando</button>
+  <div class="tit"><button class="go" id="play" disabled>Cargando</button><button class="go alt" id="amigos">Jugar con amigos</button></div>
   <small class="src">Mapa: © colaboradores de OpenStreetMap y Overture Maps Foundation (ODbL). Los personajes son inventados y los rótulos y los coches, un guiño a marcas reales, sin relación con ellas.</small>
 </div>
 <div class="scr" id="menu" hidden><div>
   <h2>En pausa</h2>
-  <div class="row"><button class="pri" id="mres">Seguir jugando</button><button id="mq">Gráficos</button><button id="ms">Sonido</button><button id="mg">Sangre</button><button id="mfree">Estoy atascado</button><button id="mt">Adelantar 6 horas</button><button id="mnew">Empezar de cero</button></div>
+  <div class="row"><button class="pri" id="mres">Seguir jugando</button><button id="mq">Gráficos</button><button id="ms">Sonido</button><button id="mg">Sangre</button><button id="mam">Jugar con amigos</button><button id="mfree">Estoy atascado</button><button id="mt">Adelantar 6 horas</button><button id="mnew">Empezar de cero</button></div>
   <dl id="keys"></dl>
   <small class="src">Mapa: © colaboradores de OpenStreetMap y Overture Maps Foundation (ODbL).</small>
 </div></div>
@@ -135,6 +141,13 @@ small.src{font-size:13px;font-weight:500;opacity:.8;margin-top:16px}
 <div class="scr pan" id="inv" hidden><div><button class="x" id="invx">Cerrar</button><h2>Mochila</h2><p id="invt"></p><div id="invg"></div></div></div>
 <div class="scr pan" id="shop" hidden><div><button class="x" id="shopx">Salir</button><h2>Armería</h2><p id="shopt" aria-live="polite"></p><p>Tienes <b id="shopm"></b></p><ul id="shopl"></ul></div></div>
 <div class="scr pan" id="game" hidden><div><button class="x" id="gx">Levantarse</button><h2 id="gt"></h2><p class="gb">Tienes <b id="gm"></b></p><p id="gsay" role="status"></p><div id="gbox"></div><p id="ginfo"></p></div></div>
+<div class="scr pan" id="multi" hidden><div><button class="x" id="mpx">Cerrar</button><h2>Con amigos</h2><p>Hasta tres jugadores en la misma ciudad: os veis, os subís al mismo coche y os podéis disparar.</p><p id="mpt" role="status"></p>
+  <div id="mpoff"><label for="mpn">Tu nombre</label><input id="mpn" maxlength="14" autocomplete="off" spellcheck="false">
+    <div class="dos"><div><b>Empezar una</b><button id="mpc">Crear partida</button></div><div><label for="mpk">Entrar con un código</label><span><input id="mpk" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD"><button id="mpj">Entrar</button></span></div></div>
+    <small class="src">Cada amigo necesita una cuenta de Claude y que le invites a este juego desde Compartir. Con el enlace público solo se puede jugar en solitario.</small></div>
+  <div id="mpon" hidden><p>Código de la partida</p><div id="mpcode"></div><p id="mpfal"></p><ul id="mpl"></ul><div class="row"><button class="pri" id="mpgo">Jugar</button><button id="mpf">Fuego entre amigos</button><button id="mps">Salir de la partida</button></div>
+    <small class="src">El tráfico, los peatones y la policía van por libre en cada pantalla. La hora y el fuego entre amigos los decide quien creó la partida.</small></div>
+</div></div>
 <div id="fade"></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="world.js"></script>
@@ -150,6 +163,7 @@ small.src{font-size:13px;font-weight:500;opacity:.8;margin-top:16px}
 <script src="arms.js"></script>
 <script src="casino.js"></script>
 <script src="exoticos.js"></script>
+<script src="multi.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

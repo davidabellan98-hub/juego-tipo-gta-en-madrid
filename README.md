@@ -26,6 +26,7 @@ y abre <http://localhost:8000>. Los controles están en el menú del juego.
 | `casa.js` | La casa del jugador (Tomás Bretón, 39): fachada según fotos, con el arco del portal y el bar Casa Pedro, piso por dentro y coche propio |
 | `barrio.js` | Barrio de Tomás Bretón (comercios de las calles vecinas, colonia de los Ferroviarios, contenedores, motos, pistas) y parque Tierno Galván: Planetario, túnel, auditorio, miradores, lago y pasarela |
 | `manzana.js` | La manzana de casa a partir de fotos de la calle: muro y pabellones de Yeserías, Tomás Bretón 58, Cafetería Fátima, plaza Casar de Cáceres con la pista en alto, balcones de Juana Doña y coches aparcados |
+| `multi.js` | Partida con amigos, hasta tres jugadores: código de sala, nombres, coche compartido, disparos y golpes entre jugadores. Usa la función `room` de las páginas de Claude, así que fuera de ahí el juego funciona solo en solitario |
 | `people.js` | Personajes, animaciones y sangre |
 | `casino.js` | Casino Gran Vía por dentro: ruleta, blackjack y tragaperras |
 | `arms.js` | Armas, mochila y armerías |
@@ -48,7 +49,7 @@ npx playwright install chromium
 node estrellas.js
 ```
 
-Cada archivo se ejecuta por separado y deja sus capturas en `pruebas/capturas/`. `atascos.js` necesita un argumento: `node atascos.js despues`. `exoticos.js` tiene varios modos: `juego`, `coste`, `movil`, `fallo` y `fotos` (`node exoticos.js fotos ferrari-tresd lambo-cola-22`). `gran-via.js` tiene los modos `juego`, `movil` y `fallo`; `sur.js`, los modos `casa`, `mapa`, `movil` y `fallo`; `barrio.js`, los modos `escalera`, `tunel` y `movil`; `manzana.js`, los modos `pasos`, `trafico` y `movil`. Cada prueba abre hasta cuatro navegadores: mejor no lanzar más de dos a la vez.
+Cada archivo se ejecuta por separado y deja sus capturas en `pruebas/capturas/`. `atascos.js` necesita un argumento: `node atascos.js despues`. `exoticos.js` tiene varios modos: `juego`, `coste`, `movil`, `fallo` y `fotos` (`node exoticos.js fotos ferrari-tresd lambo-cola-22`). `gran-via.js` tiene los modos `juego`, `movil` y `fallo`; `sur.js`, los modos `casa`, `mapa`, `movil` y `fallo`; `barrio.js`, los modos `escalera`, `tunel` y `movil`; `manzana.js`, los modos `pasos`, `trafico` y `movil`. `multi.js` abre varias pestañas con una sala simulada, en los modos `juntos`, `coche` y `fallos`. Cada prueba abre hasta cuatro navegadores: mejor no lanzar más de dos a la vez.
 
 ## Rehacer el mapa
 
