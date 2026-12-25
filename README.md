@@ -27,7 +27,11 @@ y abre <http://localhost:8000>. Los controles están en el menú del juego.
 | `barrio.js` | Barrio de Tomás Bretón (comercios de las calles vecinas, colonia de los Ferroviarios, contenedores, motos, pistas) y parque Tierno Galván: Planetario, túnel, auditorio, miradores, lago y pasarela |
 | `manzana.js` | La manzana de casa a partir de fotos de la calle: muro y pabellones de Yeserías, Tomás Bretón 58, Cafetería Fátima, plaza Casar de Cáceres con la pista en alto, balcones de Juana Doña y coches aparcados |
 | `multi.js` | Partida con amigos, hasta tres jugadores: código de sala, nombres, coche compartido, disparos y golpes entre jugadores. Usa la función `room` de las páginas de Claude, así que fuera de ahí el juego funciona solo en solitario |
-| `people.js` | Personajes, animaciones y sangre |
+| `people.js` | Personajes: aspecto, posturas, animaciones y sangre |
+| `gente.js` | Cómo se dibujan las personas: piezas de cuerpo y ropa, colores y articulaciones |
+| `gente.json` | Los modelos y texturas de las personas ya preparados |
+| `personas/` | Programas que generan `gente.json` a partir de los recursos libres de MakeHuman |
+| `sonido.js` | Claxon y sirenas, sintetizados al momento |
 | `casino.js` | Casino Gran Vía por dentro: ruleta, blackjack y tragaperras |
 | `arms.js` | Armas, mochila y armerías |
 | `game.js` | Coches, policía, encargos, controles y guardado |
@@ -49,7 +53,7 @@ npx playwright install chromium
 node estrellas.js
 ```
 
-Cada archivo se ejecuta por separado y deja sus capturas en `pruebas/capturas/`. `atascos.js` necesita un argumento: `node atascos.js despues`. `exoticos.js` tiene varios modos: `juego`, `coste`, `movil`, `fallo` y `fotos` (`node exoticos.js fotos ferrari-tresd lambo-cola-22`). `gran-via.js` tiene los modos `juego`, `movil` y `fallo`; `sur.js`, los modos `casa`, `mapa`, `movil` y `fallo`; `barrio.js`, los modos `escalera`, `tunel` y `movil`; `manzana.js`, los modos `pasos`, `trafico` y `movil`. `multi.js` abre varias pestañas con una sala simulada, en los modos `juntos`, `coche` y `fallos`. Cada prueba abre hasta cuatro navegadores: mejor no lanzar más de dos a la vez.
+Cada archivo se ejecuta por separado y deja sus capturas en `pruebas/capturas/`. `atascos.js` necesita un argumento: `node atascos.js despues`. `exoticos.js` tiene varios modos: `juego`, `coste`, `movil`, `fallo` y `fotos` (`node exoticos.js fotos ferrari-tresd lambo-cola-22`). `gran-via.js` tiene los modos `juego`, `movil` y `fallo`; `sur.js`, los modos `casa`, `mapa`, `movil` y `fallo`; `barrio.js`, los modos `escalera`, `tunel` y `movil`; `manzana.js`, los modos `pasos`, `trafico` y `movil`. `multi.js` abre varias pestañas con una sala simulada, en los modos `juntos`, `coche` y `fallos`. `personajes.js` tiene además el modo `fallo`, que comprueba que se puede jugar sin `gente.json`, y `sonido.js` deja en `capturas/` los sonidos en `.wav`. Cada prueba abre hasta cuatro navegadores: mejor no lanzar más de dos a la vez.
 
 ## Rehacer el mapa
 
@@ -63,6 +67,12 @@ Con Python 3.13 y `pip install bpy numpy shapely`: `PY=python3 coches/hazlos.sh`
 
 Con `pip install numpy scipy scikit-image fast-simplification pillow`, desde la carpeta `estatuas/`: `python3 figuras.py` genera `estatuas.json` (un minuto). `python3 figuras.py julia --foto /tmp` saca una vista previa de una sola figura. Las herramientas de modelado están en `barro.py`.
 
+## Rehacer las personas
+
+Está explicado en `personas/LEEME.md`.
+
 ## Créditos
+
+Personas: cuerpos, caras, pelo y ropa a partir de recursos de [MakeHuman](http://www.makehumancommunity.org), con licencia CC0, adaptados para este juego.
 
 Mapa: © colaboradores de OpenStreetMap y Overture Maps Foundation, con licencia [ODbL](https://opendatacommons.org/licenses/odbl/). Los nombres y portales de los comercios salen de los datos abiertos de Overture; las fachadas y los interiores son una interpretación. También la casa del jugador: el edificio, el número y el bar existen, pero la fachada y el piso son inventados y no retratan a nadie. El Planetario, el Sputnik, la estatua de Tierno Galván, la pasarela y el lago están modelados mirando fotos de Wikimedia Commons (no se incluye ninguna). Los modelos de los coches y las esculturas están hechos desde cero para este juego. Las marcas que aparecen son de sus dueños; el juego no tiene relación con ellas.
