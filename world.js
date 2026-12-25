@@ -243,7 +243,7 @@ async function buildWorld(rec, onP) {
   for (const k in SKINS) { const m = SKINS[k].B.mesh(SKINS[k].mat); if (m) { m.castShadow = m.receiveShadow = true; scene.add(m); } }
   onP(.92); await tick();
   props(); signs(); landmarks(); sights(); xmas(); buildClubDoor();
-  onP(.97); await tick(); buildClub();
+  onP(.97); await tick(); buildClub(); buildCasino();
 }
 // punto sobre una via. dir 1 = a->b
 const AP = { x: 0, z: 0, tx: 0, tz: 1 };
@@ -310,7 +310,7 @@ function signs() {
   const gv = W.names.indexOf('Gran Vía'), s = solid; let k = 0;
   for (let i = 0; i < s.x1.length; i++) {
     const dx = s.x2[i] - s.x1[i], dz = s.z2[i] - s.z1[i], l = hyp(dx, dz); if (l < 7) continue; const nx = dz / l, nz = -dx / l, x = s.x1[i] + dx * .5, z = s.z1[i] + dz * .5, e = nearEdge(x + nx * 6, z + nz * 6, 30); if (!e || e.e.n !== gv || e.d > 14) continue;
-    const q = along(e.e, 1, e.s, 0); if ((q.x - x) * nx + (q.z - z) * nz < 4 || noise(i) > .62) continue;
+    const q = along(e.e, 1, e.s, 0); if ((q.x - x) * nx + (q.z - z) * nz < 4 || noise(i) > .62 || x > 245 && x < 285 && z > -14 && z < 36 || x > 330 && x < 378 && z < -26 && z > -46) continue;
     const u = (k++ % 8) / 8, y = 6 + noise(i + 5) * 5, h = 6.5, ox = x + nx * .25, oz = z + nz * .25, px = x + nx * 1.9, pz = z + nz * 1.9;
     for (const sd of [.16, -.16]) { const tx = dx / l * sd, tz = dz / l * sd, a = sd < 0, b0 = B.v((a ? px : ox) + tx, y, (a ? pz : oz) + tz, 0, 1, 0, u, 0, w); B.v((a ? ox : px) + tx, y, (a ? oz : pz) + tz, 0, 1, 0, u + .125, 0, w); B.v((a ? ox : px) + tx, y + h, (a ? oz : pz) + tz, 0, 1, 0, u + .125, 1, w); B.v((a ? px : ox) + tx, y + h, (a ? pz : oz) + tz, 0, 1, 0, u, 1, w); B.i.push(b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3); }
   }

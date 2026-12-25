@@ -61,7 +61,7 @@ function aimYaw(a) { // ayuda al apuntado: amplia en tactil y desde el coche, mi
 }
 const knockOut = (p, dx, dz, f) => { down(p, dx, dz, f); p.dead = 1; p.t = 22; p.hp = 9; };
 function hitPed(p, n, dx, dz, mine, blunt) {
-  const head = !blunt && Math.random() < .16; p.hp -= head ? 9 : n; bleed(p.x, head ? 1.62 : rnd(1, 1.38), p.z, dx, dz, blunt ? 5 : head ? 20 : 12); p.hurtT = .35; p.fd = Math.sin(p.yaw) * dx + Math.cos(p.yaw) * dz > 0 ? -1 : 1; if (!blunt) { p.shot = 1; if (!p.cop) p.wound = 1; } if (p.hp <= 0) { knockOut(p, dx, dz, 3); if (mine) { const m = Math.round(rnd(5, 45)); if (!p.cop) G.money += m; } } else if (!p.cop) { p.st = p.brave ? 'fight' : 'flee'; p.t = 9; p.fx = P.x; p.fz = P.z; } if (mine) crime(p.cop || p.hp <= 0 || p.dead ? 1 : .6, p.cop ? 'atacar a un agente' : blunt ? 'pegar a la gente' : 'disparar a la gente');
+  const head = !blunt && Math.random() < .16; p.hp -= head ? 9 : n; bleed(p.x, head ? 1.62 : rnd(1, 1.38), p.z, dx, dz, blunt ? 5 : head ? 20 : 12); p.hurtT = .35; p.fd = Math.sin(p.yaw) * dx + Math.cos(p.yaw) * dz > 0 ? -1 : 1; if (!blunt) { p.shot = 1; if (!p.cop) p.wound = 1; } if (p.hp <= 0) { knockOut(p, dx, dz, 3); if (mine && !p.cop && !p.nada) G.money += Math.round(rnd(5, 45)); } else if (!p.cop) { p.st = p.brave ? 'fight' : 'flee'; p.t = 9; p.fx = P.x; p.fz = P.z; } if (mine) crime(p.cop || p.hp <= 0 || p.dead ? 1 : .6, p.cop ? 'atacar a un agente' : blunt ? 'pegar a la gente' : 'disparar a la gente');
 }
 function blast(x, z) {
   SND.crash(1.6, x, z); shake = Math.max(shake, clamp(1.1 - hyp(x - P.x, z - P.z) / 40, 0, .9)); for (let i = 0; i < 30; i++) puff(x, rnd(.2, 1.4), z, { c: i % 3 ? [1, rnd(.4, .8), .15] : [.2, .18, .17], s: rnd(1, 2.2), gr: 3, l: rnd(.4, 1.3), sp: 6, vy: rnd(1, 6), a: .9 });

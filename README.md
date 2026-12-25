@@ -1,6 +1,6 @@
 # juego-tipo-gta-en-madrid
 
-**Madrid Canalla**: un juego de mundo abierto en el navegador, ambientado en el centro de Madrid con calles y edificios sacados de mapas reales. Conducir, encargos, taxi, policía, armas y la discoteca Gunilla.
+**Madrid Canalla**: un juego de mundo abierto en el navegador, ambientado en el centro de Madrid con calles y edificios sacados de mapas reales. Conducir, encargos, taxi, policía, armas, la discoteca Gunilla y un casino donde apostar los euros del juego.
 
 ## Jugar
 
@@ -19,7 +19,9 @@ y abre <http://localhost:8000>. Los controles están en el menú del juego.
 | `index.html` | Página, menús y estilos |
 | `world.js` | Calles, edificios, luces y discoteca |
 | `sights.js` | Puerta del Sol, Callao y Cibeles |
+| `montera.js` | Calle de la Montera local a local, templete del metro, McDonald's, vecinas y fachada del casino |
 | `people.js` | Personajes, animaciones y sangre |
+| `casino.js` | Casino Gran Vía por dentro: ruleta, blackjack y tragaperras |
 | `arms.js` | Armas, mochila y armerías |
 | `game.js` | Coches, policía, encargos, controles y guardado |
 | `map.json` | Mapa ya preparado |

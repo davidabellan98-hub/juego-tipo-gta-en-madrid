@@ -36,9 +36,9 @@ function makeSkins() {
   SKINS.prensa = { bay: 3.4, n: 4, H: 13.6, roof: '#9c5a42', mat: skinMat(1024, 1024, (g, L) => { g.fillStyle = '#b56a4c'; g.fillRect(0, 0, 1024, 1024); for (let y = 0; y < 1024; y += 8) for (let x = (y / 8 % 2) * 10; x < 1024; x += 20) { g.fillStyle = `rgba(${rnd() < .5 ? '70,25,10' : '255,200,160'},${rnd(.04, .18)})`; g.fillRect(x, y, 19, 7); } for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { const x = c * 256, y = r * 256; g.fillStyle = '#eadcc2'; g.fillRect(x + 60, y + 34, 136, 178); g.fillRect(x + 50, y + 208, 156, 14); glass(g, L, x + 72, y + 46, 112, 158, rnd() < .5); } }) };
   // Cines Callao: revoco crema casi ciego con molduras art deco
   SKINS.cine = { bay: 5, n: 4, H: 14, roof: '#c9bfab', mat: skinMat(1024, 1024, (g, L) => { g.fillStyle = '#ead9b8'; g.fillRect(0, 0, 1024, 1024); grain(g, 1024, 1024, 4000); for (const y of [0, 330, 674]) { g.fillStyle = '#f9efd8'; g.fillRect(0, y, 1024, 26); g.fillStyle = '#8a744a66'; g.fillRect(0, y + 26, 1024, 5); for (let x = 0; x < 1024; x += 64) { g.fillStyle = '#c9a868'; g.fillRect(x + 18, y + 40, 28, 7); g.fillRect(x + 27, y + 47, 10, 22); } } for (let c = 0; c < 4; c++) { const x = c * 256; for (const a of [0, 12, 24]) { g.fillStyle = a % 24 ? '#d2bd93' : '#f9efd8'; g.fillRect(x + a, 60, 8, 270); g.fillRect(x + a, 390, 8, 284); g.fillRect(x + a, 734, 8, 290); } if (c % 2) for (const y of [120, 456, 800]) { g.fillStyle = '#f9efd8'; g.fillRect(x + 92, y - 12, 100, 176); glass(g, L, x + 104, y, 76, 152, rnd() < .6); } } }) };
-  for (const k in SKINS) SKINS[k].B = new Buf(); nightThings.push(n => { for (const k in SKINS) SKINS[k].mat.emissiveIntensity = n * .9; });
+  monteraSkins(); for (const k in SKINS) SKINS[k].B = new Buf(); nightThings.push(n => { for (const k in SKINS) SKINS[k].mat.emissiveIntensity = n * .9; });
 }
-function skinOf(o) { const n = o.n || '', x = o.p[0][0] / 10, z = o.p[0][1] / 10;
+function skinOf(o) { const n = o.n || '', x = o.p[0][0] / 10, z = o.p[0][1] / 10, mk = monteraSkin(o, x, z); if (mk) return mk;
   if (/^Presidencia de la Com/.test(n)) return SKINS.correos; if (/Palacio de Cibeles/.test(n)) return SKINS.cibeles; if (/^FNAC/.test(n)) return SKINS.fnac; if (/Palacio de la Prensa/.test(n)) return SKINS.prensa;
   if (/^El Corte/.test(n) && x > -50 && x < 14 && z > -14 && z < 62) return SKINS.eci; if (o.h > 6 && x > -128 && x < -88 && z > -32 && z < 14) return SKINS.cine; return null; }
 
@@ -151,4 +151,4 @@ function cityHall() {
   // pinaculos por todo el perimetro
   const Q = []; for (const [ax, az, bx, bz, y] of W.pinn || []) { const l2 = hyp(bx - ax, bz - az), k = Math.max(1, Math.round(l2 / 5)); for (let i = 0; i < k; i++) Q.push({ x: ax + (bx - ax) * (i + .5) / k, z: az + (bz - az) * (i + .5) / k, y }); } if (Q.length) inst(prims([['b', .6, 1.4, .6, 0, .7, 0, w1], ['k', .85, 2, .85, 0, 2.4, 0, w0], ['b', 3.4, .16, .3, 0, 1, 0, w1]]), vMat, Q, (o, i, q) => { o.position.y = q.y; });
 }
-function sights() { solSquare(); callaoSquare(); cityHall(); nightThings.push(() => { if (typeof G === 'undefined') return; const h = G.time; for (const [m, big] of clock.hands) m.rotation.z = -(big ? h % 1 : h % 12 / 12) * 2 * PI; }); }
+function sights() { solSquare(); callaoSquare(); cityHall(); monteraAll(); nightThings.push(() => { if (typeof G === 'undefined') return; const h = G.time; for (const [m, big] of clock.hands) m.rotation.z = -(big ? h % 1 : h % 12 / 12) * 2 * PI; }); }
