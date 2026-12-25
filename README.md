@@ -23,8 +23,9 @@ y abre <http://localhost:8000>. Los controles están en el menú del juego.
 | `granvia.js` | Gran Vía portal a portal: locales, marquesinas de teatro, luminosos, fachadas, mobiliario y edificios emblemáticos. También el sistema de locales que usan las plazas |
 | `plazas.js` | Cibeles, Plaza Mayor y Colón: agua, fachadas, mercado de Navidad, monumentos y carga de las esculturas |
 | `sur.js` | Paseo del Prado, Atocha, Delicias y Legazpi: portales y tiendas, arbolado, estación, museos, fuentes, Botánico, Cuesta de Moyano y Matadero |
-| `casa.js` | La casa del jugador (Tomás Bretón, 39): fachada con el bar Casa Pedro, portal, piso por dentro y coche propio |
+| `casa.js` | La casa del jugador (Tomás Bretón, 39): fachada según fotos, con el arco del portal y el bar Casa Pedro, piso por dentro y coche propio |
 | `barrio.js` | Barrio de Tomás Bretón (comercios de las calles vecinas, colonia de los Ferroviarios, contenedores, motos, pistas) y parque Tierno Galván: Planetario, túnel, auditorio, miradores, lago y pasarela |
+| `manzana.js` | La manzana de casa a partir de fotos de la calle: muro y pabellones de Yeserías, Tomás Bretón 58, Cafetería Fátima, plaza Casar de Cáceres con la pista en alto, balcones de Juana Doña y coches aparcados |
 | `people.js` | Personajes, animaciones y sangre |
 | `casino.js` | Casino Gran Vía por dentro: ruleta, blackjack y tragaperras |
 | `arms.js` | Armas, mochila y armerías |
@@ -47,7 +48,7 @@ npx playwright install chromium
 node estrellas.js
 ```
 
-Cada archivo se ejecuta por separado y deja sus capturas en `pruebas/capturas/`. `atascos.js` necesita un argumento: `node atascos.js despues`. `exoticos.js` tiene varios modos: `juego`, `coste`, `movil`, `fallo` y `fotos` (`node exoticos.js fotos ferrari-tresd lambo-cola-22`). `gran-via.js` tiene los modos `juego`, `movil` y `fallo`; `sur.js`, los modos `casa`, `mapa`, `movil` y `fallo`; `barrio.js`, los modos `escalera`, `tunel` y `movil`. Cada prueba abre hasta cuatro navegadores: mejor no lanzar más de dos a la vez.
+Cada archivo se ejecuta por separado y deja sus capturas en `pruebas/capturas/`. `atascos.js` necesita un argumento: `node atascos.js despues`. `exoticos.js` tiene varios modos: `juego`, `coste`, `movil`, `fallo` y `fotos` (`node exoticos.js fotos ferrari-tresd lambo-cola-22`). `gran-via.js` tiene los modos `juego`, `movil` y `fallo`; `sur.js`, los modos `casa`, `mapa`, `movil` y `fallo`; `barrio.js`, los modos `escalera`, `tunel` y `movil`; `manzana.js`, los modos `pasos`, `trafico` y `movil`. Cada prueba abre hasta cuatro navegadores: mejor no lanzar más de dos a la vez.
 
 ## Rehacer el mapa
 

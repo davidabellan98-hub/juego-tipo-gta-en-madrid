@@ -62,7 +62,7 @@ function surSkins() {
   // Casa Sindical: cuadricula de ladrillo y ventana hundida
   SKINS.sindical = piel(13.2, 3.3, 4, '#8a5a48', (g, L, Y, w) => { ladri(g, w, w, '#a8503c', 12, 5); for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const x = c * 128, y = r * 128; R(g, '#e2d8c6', x + 26, y + 20, 76, 84); R(g, '#3a2018', x + 32, y + 26, 66, 74); glass(g, L, x + 36, y + 32, 60, 66, rnd() < .45); } }, 0, 512);
   SKINS.nouvel = piel(13.2, 4, 4, '#a8201c', (g, L, Y, w) => { R(g, '#8a1c1a', 0, 0, w, w); for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const x = c * 128, y = r * 128, q = g.createLinearGradient(x, y, x + 128, y + 128); q.addColorStop(0, '#c83a30'); q.addColorStop(.5, '#6a1412'); q.addColorStop(1, '#a82a24'); g.fillStyle = q; g.fillRect(x + 5, y + 5, 118, 112); if (rnd() < .4) { L.fillStyle = '#ff9a6a'; L.fillRect(x + 8, y + 40, 112, 74); } for (let i = 0; i < 9; i++) R(g, '#3a0a0a66', x + 5, y + 12 + i * 12, 118, 2.4); } }, 0, 512);
-  barrioSkins(); SKINS.villa = { ...SKINS.prado, H: 17, bay: 4.6 }; casaSkin();
+  barrioSkins(); SKINS.villa = { ...SKINS.prado, H: 17, bay: 4.6 }; casaSkin(); manzanaSkins();
 }
 const surNear = (r, k, d) => { for (let i = 0; i < r.length; i += 2) { const q = cercaDe(k, r[i] / 10, r[i + 1] / 10, d); if (q) return true; } return false; };
 const surSkin = (o, x, z) => {
@@ -77,8 +77,9 @@ const BOT = [[1356, 865], [1235, 828], [1233, 802], [1230, 798], [1163, 800], [1
 const BOTG = [[1080, 983], [1077, 829.5]]; // puertas abiertas: la Real y la de Murillo
 const SURF = [[919, 504, 20], [941, 287, 13], [1072, 984, 11], [1077, 822, 9], [1071, 536, 13], [1036, 353, 15], [1100, 1232, 27], [1016, 805, 6], [1037, 801, 6], [1040, 820, 6], [1019, 824, 6], [1040, 674, 15], [1099, 795, 6], [1143, 1163, 6], [960, 1236, 10], [850, 3185, 14], [1003, 984, 13], [1086, 545, 8], [1068, 1322, 30], [1043, 2258, 24], [1036, 2492, 9], [1330, 1124, 5]];
 function arbolesSur() {
+  manzanaMapa();
   const T = W.props.tree, G = new Map(), k = (x, z) => Math.floor(x / 8) + '_' + Math.floor(z / 8), mete = (x, z) => { const q = k(x, z); let a = G.get(q); if (!a) G.set(q, a = []); a.push([x, z]); }; for (let i = 0; i < T.length; i += 2) mete(T[i], T[i + 1]);
-  const cabe = (x, z, d) => { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const [p, q] of G.get(k(x + a * 8, z + b * 8)) || []) if (hyp(p - x, q - z) < d) return false; return !pushOut(x, z, 1.7) && !SURF.some(([a, b, r]) => hyp(a - x, b - z) < r); }, pon = (x, z, d, m) => { if (!cabe(x, z, d) || calzada(x, z, m)) return; mete(x, z); T.push(Math.round(x * 10) / 10, Math.round(z * 10) / 10); };
+  const cabe = (x, z, d) => { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const [p, q] of G.get(k(x + a * 8, z + b * 8)) || []) if (hyp(p - x, q - z) < d) return false; return !pushOut(x, z, 1.7) && !SURF.some(([a, b, r]) => hyp(a - x, b - z) < r); }, pon = (x, z, d, m) => { if (enBanda(x, z) || !cabe(x, z, d) || calzada(x, z, m)) return; mete(x, z); T.push(Math.round(x * 10) / 10, Math.round(z * 10) / 10); };
   for (const e of tramos('prado')) if (e.w > 9) for (let s = 4; s < e.len; s += 9) for (const f of [-1, 1]) for (const o of [2.6, 9.4]) { const p = along(e, 1, s + (o > 5 ? 4.5 : 0), f * (e.w / 2 + o)); pon(p.x, p.z, 6.5, 1.3); }
   for (const e of tramos('delicias')) if (e.w > 9) for (let s = 6; s < e.len; s += 10) for (const f of [-1, 1]) { const p = along(e, 1, s, f * (e.w / 2 + 1.7)); pon(p.x, p.z, 7, .9); }
   for (const k of ['breton', ...CALLES_B.map(q => q[0])]) for (const e of tramos(k)) if (!e.out && e.w > 3.5) for (let s = 7; s < e.len - 5; s += k === 'mendez' ? 12 : 10) for (const f of [-1, 1]) { const p = along(e, 1, s, f * (e.w / 2 + 1.2)); if (hyp(p.x - CASA.x, p.z - CASA.z) > 8) pon(p.x, p.z, 7, .7); }
@@ -100,7 +101,7 @@ function callesSur(C, O) {
     todo.push(...hue);
   };
   calle('prado', [840, 1062, 120, 1118], nx => nx > 0 ? 0 : 1, 30, (x, z) => z); calle('carlos', [900, 1075, 1118, 1432], null, 46, (x, z) => x * .5 + z * .86); calle('delicias', [815, 1040, 1424, 3126], nx => nx < 0 ? 1 : 0, 30, (x, z) => z); calle('legazpi', [760, 930, 3100, 3300], null, 46, (x, z) => x + z); calle('breton', [740, 1200, 2440, 2620], (nx, nz) => nz > 0 ? 1 : 0, 14, (x, z) => x); for (const [k, c, d] of CALLES_B) calle(k, c, null, d, (x, z) => x + z * .7);
-  const F = new Obra(); relieve(todo, F); F.lista(230);
+  const F = new Obra(); relieve(todo.filter(h => !sinRelieve(h.ax, h.az)), F); F.lista(230);
   // terrazas delante de los bares
   let nt = 0; for (const [q, t, r] of rot) { if (t.k !== 'bar' && t.k !== 'helados' || q.l < 3.4) continue; const tx = (q.bx - q.ax) / q.l, tz = (q.bz - q.az) / q.l; for (let i = 0; i < Math.min(3, q.l / 2.7 | 0); i++) for (const o of r === 'breton' ? [] : [4.4]) { const a = (i + .5) * 3 - Math.min(3, q.l / 2.7 | 0) * 1.5, X = q.x + tx * a + q.nx * o, Z = q.z + tz * a + q.nz * o; if (libre(X, Z, 1.3) && !calzada(X, Z, 1.6)) { terraza(O, X, Z, Math.atan2(q.nx, q.nz), t.b === '#fff' ? '#e8dcc0' : t.b, 1); nt++; } } }
   W.surRot = rot; return rot;
