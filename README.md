@@ -1,6 +1,6 @@
 # juego-tipo-gta-en-madrid
 
-**Madrid Canalla**: un juego de mundo abierto en el navegador, ambientado en el centro de Madrid con calles y edificios sacados de mapas reales. Conducir, encargos, taxi, policía, armas, la discoteca Gunilla y un casino donde apostar los euros del juego.
+**Madrid Canalla**: un juego de mundo abierto en el navegador, ambientado en el centro de Madrid con calles y edificios sacados de mapas reales. Conducir, encargos, taxi, policía, armas, la discoteca Gunilla, un casino donde apostar los euros del juego y dos deportivos modelados al detalle: un Ferrari 488 GTB y un Lamborghini Aventador.
 
 ## Jugar
 
@@ -24,6 +24,9 @@ y abre <http://localhost:8000>. Los controles están en el menú del juego.
 | `casino.js` | Casino Gran Vía por dentro: ruleta, blackjack y tragaperras |
 | `arms.js` | Armas, mochila y armerías |
 | `game.js` | Coches, policía, encargos, controles y guardado |
+| `exoticos.js` | Ferrari y Lamborghini: cómo se dibujan, puertas, luces, conductor y dónde aparecen |
+| `coches.json` | Los dos modelos 3D ya preparados |
+| `coches/` | Programas en Python que modelan los coches con Blender y generan `coches.json` |
 | `map.json` | Mapa ya preparado |
 | `mapa/` | Programas en Python que descargan los datos y generan `map.json` |
 | `pruebas/` | Pruebas automáticas con un navegador |
@@ -37,12 +40,16 @@ npx playwright install chromium
 node estrellas.js
 ```
 
-Cada archivo se ejecuta por separado y deja sus capturas en `pruebas/capturas/`. `atascos.js` necesita un argumento: `node atascos.js despues`.
+Cada archivo se ejecuta por separado y deja sus capturas en `pruebas/capturas/`. `atascos.js` necesita un argumento: `node atascos.js despues`. `exoticos.js` tiene varios modos: `juego`, `coste`, `movil`, `fallo` y `fotos` (`node exoticos.js fotos ferrari-tresd lambo-cola-22`). Cada prueba abre hasta cuatro navegadores: mejor no lanzar más de dos o tres a la vez.
 
 ## Rehacer el mapa
 
 Con `pyarrow`, `shapely` y `matplotlib` instalados, desde la carpeta `mapa/`: `python3 descargar.py` y luego `python3 preparar.py`.
 
+## Rehacer los coches
+
+Con Python 3.13 y `pip install bpy numpy shapely`: `PY=python3 coches/hazlos.sh`. Las medidas y formas están en `ferrari.py` y `lambo.py`; `taller.py` tiene las herramientas. Para ver fotos de control: `python3 ferrari.py construye` y `python3 ferrari.py fotos lado,tresd` (salen en `/tmp`).
+
 ## Créditos
 
-Mapa: © colaboradores de OpenStreetMap y Overture Maps Foundation, con licencia [ODbL](https://opendatacommons.org/licenses/odbl/). Las marcas que aparecen son de sus dueños; el juego no tiene relación con ellas.
+Mapa: © colaboradores de OpenStreetMap y Overture Maps Foundation, con licencia [ODbL](https://opendatacommons.org/licenses/odbl/). Los modelos de los coches están hechos desde cero para este juego. Las marcas que aparecen son de sus dueños; el juego no tiene relación con ellas.
