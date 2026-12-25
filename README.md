@@ -1,6 +1,6 @@
 # juego-tipo-gta-en-madrid
 
-**Madrid Canalla**: un juego de mundo abierto en el navegador, ambientado en el centro de Madrid con calles y edificios sacados de mapas reales. Conducir, encargos, taxi, policía, armas, la discoteca Gunilla, un casino donde apostar los euros del juego y dos deportivos modelados al detalle: un Ferrari 488 GTB y un Lamborghini Aventador.
+**Madrid Canalla**: un juego de mundo abierto en el navegador, ambientado en Madrid, de Gran Vía a Legazpi, con calles y edificios sacados de mapas reales. Conducir, encargos, taxi, policía, armas, la discoteca Gunilla, un casino donde apostar los euros del juego y dos deportivos modelados al detalle: un Ferrari 488 GTB y un Lamborghini Aventador.
 
 ## Jugar
 
@@ -22,6 +22,8 @@ y abre <http://localhost:8000>. Los controles están en el menú del juego.
 | `montera.js` | Calle de la Montera local a local, templete del metro, McDonald's, vecinas y fachada del casino |
 | `granvia.js` | Gran Vía portal a portal: locales, marquesinas de teatro, luminosos, fachadas, mobiliario y edificios emblemáticos. También el sistema de locales que usan las plazas |
 | `plazas.js` | Cibeles, Plaza Mayor y Colón: agua, fachadas, mercado de Navidad, monumentos y carga de las esculturas |
+| `sur.js` | Paseo del Prado, Atocha, Delicias y Legazpi: portales y tiendas, arbolado, estación, museos, fuentes, Botánico, Cuesta de Moyano y Matadero |
+| `casa.js` | La casa del jugador (Tomás Bretón, 39): fachada con el bar Casa Pedro, portal, piso por dentro y coche propio |
 | `people.js` | Personajes, animaciones y sangre |
 | `casino.js` | Casino Gran Vía por dentro: ruleta, blackjack y tragaperras |
 | `arms.js` | Armas, mochila y armerías |
@@ -30,7 +32,7 @@ y abre <http://localhost:8000>. Los controles están en el menú del juego.
 | `coches.json` | Los dos modelos 3D ya preparados |
 | `coches/` | Programas en Python que modelan los coches con Blender y generan `coches.json` |
 | `estatuas.json` | Las esculturas 3D ya preparadas, en dos niveles de detalle |
-| `estatuas/` | Programas en Python que esculpen la diosa Cibeles y sus leones, Felipe III a caballo, Colón y «Julia» |
+| `estatuas/` | Programas en Python que esculpen la diosa Cibeles y sus leones, Felipe III a caballo, Colón, «Julia», Neptuno, Apolo, Velázquez y los Pegasos |
 | `map.json` | Mapa ya preparado |
 | `mapa/` | Programas en Python que descargan los datos y generan `map.json` |
 | `pruebas/` | Pruebas automáticas con un navegador |
@@ -44,7 +46,7 @@ npx playwright install chromium
 node estrellas.js
 ```
 
-Cada archivo se ejecuta por separado y deja sus capturas en `pruebas/capturas/`. `atascos.js` necesita un argumento: `node atascos.js despues`. `exoticos.js` tiene varios modos: `juego`, `coste`, `movil`, `fallo` y `fotos` (`node exoticos.js fotos ferrari-tresd lambo-cola-22`). `gran-via.js` tiene los modos `juego`, `movil` y `fallo`. Cada prueba abre hasta cuatro navegadores: mejor no lanzar más de dos o tres a la vez.
+Cada archivo se ejecuta por separado y deja sus capturas en `pruebas/capturas/`. `atascos.js` necesita un argumento: `node atascos.js despues`. `exoticos.js` tiene varios modos: `juego`, `coste`, `movil`, `fallo` y `fotos` (`node exoticos.js fotos ferrari-tresd lambo-cola-22`). `gran-via.js` tiene los modos `juego`, `movil` y `fallo`; `sur.js`, los modos `casa`, `mapa`, `movil` y `fallo`. Cada prueba abre hasta cuatro navegadores: mejor no lanzar más de dos a la vez.
 
 ## Rehacer el mapa
 
@@ -60,4 +62,4 @@ Con `pip install numpy scipy scikit-image fast-simplification pillow`, desde la 
 
 ## Créditos
 
-Mapa: © colaboradores de OpenStreetMap y Overture Maps Foundation, con licencia [ODbL](https://opendatacommons.org/licenses/odbl/). Los nombres y portales de los comercios salen de los datos abiertos de Overture; las fachadas y los interiores son una interpretación. Los modelos de los coches y las esculturas están hechos desde cero para este juego. Las marcas que aparecen son de sus dueños; el juego no tiene relación con ellas.
+Mapa: © colaboradores de OpenStreetMap y Overture Maps Foundation, con licencia [ODbL](https://opendatacommons.org/licenses/odbl/). Los nombres y portales de los comercios salen de los datos abiertos de Overture; las fachadas y los interiores son una interpretación. También la casa del jugador: el edificio, el número y el bar existen, pero la fachada y el piso son inventados y no retratan a nadie. Los modelos de los coches y las esculturas están hechos desde cero para este juego. Las marcas que aparecen son de sus dueños; el juego no tiene relación con ellas.

@@ -6,7 +6,7 @@ if os.environ.get('SSL_CERT_FILE'): kw['tls_ca_file_path']=os.environ['SSL_CERT_
 if os.environ.get('HTTPS_PROXY'): kw['proxy_options']=os.environ['HTTPS_PROXY']
 S=fs.S3FileSystem(**kw)
 R='overturemaps-us-west-2/release/2026-12-16.0/'
-B=(-3.7160,40.4125,-3.6840,40.4270) # W S E N
+B=(-3.7160,40.3865,-3.6800,40.4270) # W S E N
 def hit(rg):
     st={}
     for i in range(rg.num_columns):

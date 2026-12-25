@@ -17,7 +17,7 @@ async function estatuasLoad() {
   for (const o of EST.pend) { if (!D[o.n]) continue; const id = o.n + MARMOL.indexOf(o.pal[0]) + o.pal[0], e = memo[id] || (memo[id] = { cerca: geo(D[o.n].cerca, o.pal), lejos: geo(D[o.n].lejos, o.pal) }), g = {}; for (const k of ['cerca', 'lejos']) { const m = g[k] = new THREE.Mesh(e[k], o.pal === BRONCE ? mb : mp); m.position.set(o.x, o.y, o.z); m.rotation.y = o.ry; m.scale.setScalar(o.s); m.castShadow = m.receiveShadow = true; m.updateMatrix(); m.matrixAutoUpdate = false; m.visible = k === 'lejos'; scene.add(m); } EST.L.push({ ...o, ...g }); }
   EST.on = true; nightThings.push(() => { const c = camera.position, R = TOUCH ? 34 : 75; for (const o of EST.L) { const d = hyp(c.x - o.x, c.z - o.z) < R * Math.sqrt(o.s); o.cerca.visible = d; o.lejos.visible = !d; } });
 }
-function estatuasPobres() { for (const o of EST.pend) { const h = { julia: 2.2, felipe: 2.6, colon: 2.7, cibeles: 2.9, leonA: 1.6, leonB: 1.6 }[o.n]; if (h) put(figure(0, o.pal[0], h / 2.6), o.x, o.z, o.ry, o.s, o.y); } EST.on = false; }
+function estatuasPobres() { for (const o of EST.pend) { const h = { julia: 2.2, felipe: 2.6, colon: 2.7, cibeles: 2.9, leonA: 1.6, leonB: 1.6, pegaso: 3, neptuno: 3.4, apolo: 2.1, velazquez: 1.9, procer: 2, bebeA: 1.4, bebeB: 1.4 }[o.n]; if (h) put(figure(0, o.pal[0], h / 2.6), o.x, o.z, o.ry, o.s, o.y); } EST.on = false; }
 
 /* ---------- agua ---------- */
 class Agua {

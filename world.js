@@ -167,7 +167,7 @@ function ray(x0, z0, x1, z1) {
 
 async function loadMap(onP) {
   const r = await fetch('map.json'); if (!r.ok) throw new Error('No se pudo leer el mapa (' + r.status + ')');
-  const total = 1885000, rd = r.body.getReader(), ch = []; let n = 0;
+  const total = 3020000, rd = r.body.getReader(), ch = []; let n = 0;
   for (;;) { const { done, value } = await rd.read(); if (done) break; ch.push(value); n += value.length; onP(Math.min(.5, n / total * .5)); }
   return JSON.parse(await new Blob(ch).text());
 }
@@ -179,9 +179,10 @@ async function buildWorld(rec, onP) {
   const meta = rec[0], nd = rec[1]; W.names = meta.names; [W.x0, W.z0, W.x1, W.z1] = meta.b; W.nodes = nd.p.length / 2; W.nx = i => nd.p[i * 2]; W.nz = i => nd.p[i * 2 + 1]; W.sig = new Set(nd.s);
   W.adj = Array.from({ length: W.nodes }, () => []);
   const path = (p) => { const x = [], z = [], s = [0]; for (let i = 0; i < p.length; i += 2) { x.push(p[i] / 10); z.push(p[i + 1] / 10); } for (let i = 1; i < x.length; i++) s.push(s[i - 1] + hyp(x[i] - x[i - 1], z[i] - z[i - 1])); return { x, z, s, len: s[s.length - 1] }; };
+  const LM = meta.lim, borde = (x, z) => { let d = 1e9; for (let i = 0; i < LM.length; i += 2) { const j = (i + 2) % LM.length, ax = LM[i] / 10, az = LM[i + 1] / 10, bx = LM[j] / 10 - ax, bz = LM[j + 1] / 10 - az, t = clamp(((x - ax) * bx + (z - az) * bz) / (bx * bx + bz * bz), 0, 1); d = Math.min(d, hyp(x - ax - bx * t, z - az - bz * t)); } return d; };
   const gnd = new Map(), bbuf = new Map(), bs = [];
   for (const o of rec) {
-    if (o.k === 'e') { const e = { ...path(o.p), a: o.a, b: o.b, w: o.w, o: o.o, c: o.c, n: o.n, i: W.edges.length }; if (e.len < .2) e.len = .2; e.out = e.x.some(v => v < W.x0 + 9 || v > W.x1 - 9) || e.z.some(v => v < W.z0 + 9 || v > W.z1 - 9); W.edges.push(e); // out: se sale del mapa jugable
+    if (o.k === 'e') { const e = { ...path(o.p), a: o.a, b: o.b, w: o.w, o: o.o, c: o.c, n: o.n, i: W.edges.length }; if (e.len < .2) e.len = .2; e.out = !!o.u || e.x.some((v, i) => borde(v, e.z[i]) < e.w / 2 + 2); W.edges.push(e); // out: se sale del mapa jugable
       if (e.o >= 0) W.adj[e.a].push([e.i, 1]); if (e.o <= 0) W.adj[e.b].push([e.i, -1]); }
     else if (o.k === 'w') W.paths.push({ ...path(o.p), w: o.w, n: o.n });
     else if (o.k === 'g') { const k = o.t[0] + '_' + o.t[1] + '_' + o.l; let a = gnd.get(k); if (!a) gnd.set(k, a = []); a.push(o); }
@@ -195,7 +196,7 @@ async function buildWorld(rec, onP) {
     const all = cont.flat(), b0 = B.p.length / 3; for (const q of all) B.v(q.x, y, q.y, 0, 1, 0, q.x / uvs, q.y / uvs, c);
     for (const [a, b, d] of f) { const A = all[a], Q = all[b], D = all[d], up = (Q.x - A.x) * (D.y - A.y) - (Q.y - A.y) * (D.x - A.x) < 0; up ? B.i.push(b0 + a, b0 + b, b0 + d) : B.i.push(b0 + a, b0 + d, b0 + b); }
   };
-  const base = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), GROUND.base); base.rotation.x = -PI / 2; GROUND.base.map.repeat.set(1500, 1500); base.renderOrder = -20; base.receiveShadow = true; scene.add(base);
+  const base = new THREE.Mesh(new THREE.PlaneGeometry(6000, 8000), GROUND.base); base.rotation.x = -PI / 2; base.position.z = 1300; GROUND.base.map.repeat.set(1500, 2000); base.renderOrder = -20; base.receiveShadow = true; scene.add(base);
   for (const [k, L] of gnd) { const l = k.split('_')[2], B = new Buf(); for (const o of L) flat(B, o.p, 0, white, l === 'road' ? 9 : 5); const m = B.mesh(GROUND[l]); if (m) { m.renderOrder = ORDER[l]; m.receiveShadow = true; scene.add(m); } }
   onP(.58); await tick();
   /* pasos de cebra y lineas */
@@ -242,8 +243,9 @@ async function buildWorld(rec, onP) {
   for (const C of bbuf.values()) C.forEach((B, i) => { const m = B.mesh(i === 5 ? roofMat : nightMats[i]); if (m) { m.castShadow = m.receiveShadow = true; scene.add(m); } });
   for (const k in SKINS) { const m = SKINS[k].B.mesh(SKINS[k].mat); if (m) { m.castShadow = m.receiveShadow = true; scene.add(m); } }
   onP(.92); await tick();
-  props(); landmarks(); sights(); granVia(); plazas(); xmas(); buildClubDoor();
-  onP(.97); await tick(); buildClub(); buildCasino();
+  arbolesSur(); props(); landmarks(); sights(); granVia(); plazas(); sur(); casaFuera(); xmas(); buildClubDoor();
+  onP(.97); await tick(); buildClub(); buildCasino(); buildCasa();
+  const lim = W.lim = LM; for (let i = 0; i < lim.length; i += 2) { const j = (i + 2) % lim.length; addWall(lim[j] / 10, lim[j + 1] / 10, lim[i] / 10, lim[i + 1] / 10); addWall(lim[i] / 10, lim[i + 1] / 10, lim[j] / 10, lim[j + 1] / 10); } // borde del mapa, al final para que nadie lo tome por fachada
 }
 // punto sobre una via. dir 1 = a->b
 const AP = { x: 0, z: 0, tx: 0, tz: 1 };
@@ -260,7 +262,7 @@ function inst(geo, mat, list, f, shadow) { // reparte instancias por zonas para 
   const o = new THREE.Object3D();
   for (const a of by.values()) {
     let cx = 0, cz = 0; for (const [q] of a) { cx += q.x; cz += q.z; } cx /= a.length; cz /= a.length; let R = 0; for (const [q] of a) R = Math.max(R, hyp(q.x - cx, q.z - cz));
-    const g = geo.clone(); g.boundingSphere = new THREE.Sphere(new V3(0, 5, 0), R + 14); const m = new THREE.InstancedMesh(g, mat, a.length); m.position.set(cx, 0, cz); m.castShadow = !!shadow;
+    const g = geo.clone(); g.boundingSphere = new THREE.Sphere(new V3(0, 5, 0), R + 14); const m = new THREE.InstancedMesh(g, mat, a.length); m.position.set(cx, 0, cz); m.frustumCulled = true; m.castShadow = !!shadow; // three.js no descarta instancias por defecto
     a.forEach(([q, i], j) => { o.position.set(q.x - cx, 0, q.z - cz); o.rotation.set(0, 0, 0); o.scale.setScalar(1); const c = f(o, i, q); o.updateMatrix(); m.setMatrixAt(j, o.matrix); if (c) m.setColorAt(j, c); q.im = q.im || []; q.im.push([m, j]); }); scene.add(m);
   }
 }
@@ -311,8 +313,6 @@ function put(list, x, z, ry = 0, s = 1, y = 0, mat = vMat) { const m = new THREE
 const figure = (y, c, s = 1) => [['c', .7 * s, 1.3 * s, .6 * s, 0, y + .65 * s, 0, c], ['c', .5 * s, .8 * s, .4 * s, 0, y + 1.6 * s, 0, c], ['s', .36 * s, .44 * s, .38 * s, 0, y + 2.25 * s, 0, c], ['c', .14 * s, .9 * s, .14 * s, .4 * s, y + 1.8 * s, .1, c, 0, 0, .7]];
 const wallRing = (x, z, r, n = 10) => { for (let i = 0; i < n; i++) { const a = i / n * 2 * PI, b = (i + 1) / n * 2 * PI; addWall(x + Math.cos(a) * r, z + Math.sin(a) * r, x + Math.cos(b) * r, z + Math.sin(b) * r); } };
 function landmarks() {
-  const st = '#d9d2c4', s2 = '#c4bba9', jets = n => Array.from({ length: n }, (_, i) => { const a = i / n * 2 * PI; return ['k', .3, 2.2, .3, Math.cos(a) * 8, 1.1, Math.sin(a) * 8, '#e8f6ff']; });
-  put([['c', 6, 1.4, 6, 0, .7, 0, s2], ['c', 2.4, 1.6, 2.4, 0, 2.2, 0, st], ...figure(3, '#ece6da', 1.4), ['c', .1, 4.2, .1, .95, 4.8, .1, '#777'], ['b', .8, .1, .1, .95, 6.8, .1, '#777'], ...jets(10)], 918, 500, 0, 1.1); wallRing(918, 500, 7.5);
   gate();
   // cupula del Metropolis: linterna dorada y victoria alada
   put([['c', 3, 1.4, 3, 0, .7, 0, '#d9b24a'], ...figure(1.4, '#5a6a60', 1.7), ['b', 3.4, 1.9, .12, 0, 4.4, -.3, '#5a6a60', 0, 0, .12]], 650.5, 105, .9, 1, 41.5);

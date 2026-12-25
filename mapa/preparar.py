@@ -7,8 +7,10 @@ LON0,LAT0=-3.7050,40.4198
 KX=111320*math.cos(math.radians(LAT0)); KY=110950
 P=lambda x,y,z=None:((x-LON0)*KX,-(y-LAT0)*KY)
 def g(b): return transform(P,wkb.loads(b))
-W,N=P(-3.7150,40.4262); E,S=P(-3.6848,40.4138)
-AREA=box(W,N,E,S); print('area',[round(v) for v in AREA.bounds])
+W,N=P(-3.7150,40.4262); E,S1=P(-3.6848,40.4138); S=3330
+# el centro entero y un brazo hacia el sur: Paseo del Prado, Atocha, Delicias y Legazpi
+SUR=Polygon([(560,600),(620,1150),(600,2000),(640,2560),(560,2860),(425,3035),(560,S),(1190,S),(1190,2880),(1290,2700),(1290,1960),(1640,1960),(1640,1560),(1500,1330),(1500,600)])
+AREA=unary_union([box(W,N,E,S1),SUR]); DENTRO=AREA.buffer(-9,join_style=2); print('area',[round(v) for v in AREA.bounds])
 nm=lambda x:(x.get('names') or {}).get('primary')
 H=lambda s:int(hashlib.md5(s.encode()).hexdigest()[:8],16)
 def polys(q):
@@ -234,10 +236,10 @@ for q in sig:
     c=[int(j) for j in nt.query(q.buffer(16)) if deg[int(j)]>=3 and Point(nl[j][1:]).distance(q)<16]
     if c: sn.add(min(c,key=lambda j:Point(nl[j][1:]).distance(q)))
 print('trees',len(tr),'lamps',len(lamp),'cross',len(cr),'signal nodes',len(sn),'bench',len(bench),'bus',len(bus))
-rec=[dict(k='meta',b=[round(v,1) for v in(W,N,E,S)],names=names,origin=[LON0,LAT0],src='© OpenStreetMap contributors, Overture Maps Foundation (ODbL)')]
+rec=[dict(k='meta',b=[round(v,1) for v in(W,N,E,S)],lim=[round(v*10) for xy in list(AREA.buffer(-7.5,join_style=2).exterior.coords)[:-1] for v in xy],names=names,origin=[LON0,LAT0],src='© OpenStreetMap contributors, Overture Maps Foundation (ODbL)')]
 rec.append(dict(k='nodes',p=[v for _,x,y in nl for v in(x,y)],s=sorted(sn)))
 fl=lambda s:[round(v*10) for xy in s.coords for v in xy]
-for e in edges: rec.append(dict(k='e',a=e['a'],b=e['b'],w=e['w'],o=e['o'],c=e['c'],n=e['n'],p=fl(e['p'])))
+for e in edges: rec.append(dict(k='e',a=e['a'],b=e['b'],w=e['w'],o=e['o'],c=e['c'],n=e['n'],p=fl(e['p']),**({} if DENTRO.contains(e['p']) else {'u':1}))) # u: se sale del mapa
 for ln,w,n in pe:
     if ln.length>12 and AREA.contains(ln): rec.append(dict(k='w',w=round(w,1),n=n,p=fl(ln)))
 rec+=gr+out
