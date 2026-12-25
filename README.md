@@ -18,8 +18,10 @@ y abre <http://localhost:8000>. Los controles están en el menú del juego.
 | --- | --- |
 | `index.html` | Página, menús y estilos |
 | `world.js` | Calles, edificios, luces y discoteca |
-| `sights.js` | Puerta del Sol, Callao y Cibeles |
+| `sights.js` | Puerta del Sol, Callao y Palacio de Cibeles |
 | `montera.js` | Calle de la Montera local a local, templete del metro, McDonald's, vecinas y fachada del casino |
+| `granvia.js` | Gran Vía portal a portal: locales, marquesinas de teatro, luminosos, fachadas, mobiliario y edificios emblemáticos. También el sistema de locales que usan las plazas |
+| `plazas.js` | Cibeles, Plaza Mayor y Colón: agua, fachadas, mercado de Navidad, monumentos y carga de las esculturas |
 | `people.js` | Personajes, animaciones y sangre |
 | `casino.js` | Casino Gran Vía por dentro: ruleta, blackjack y tragaperras |
 | `arms.js` | Armas, mochila y armerías |
@@ -27,6 +29,8 @@ y abre <http://localhost:8000>. Los controles están en el menú del juego.
 | `exoticos.js` | Ferrari y Lamborghini: cómo se dibujan, puertas, luces, conductor y dónde aparecen |
 | `coches.json` | Los dos modelos 3D ya preparados |
 | `coches/` | Programas en Python que modelan los coches con Blender y generan `coches.json` |
+| `estatuas.json` | Las esculturas 3D ya preparadas, en dos niveles de detalle |
+| `estatuas/` | Programas en Python que esculpen la diosa Cibeles y sus leones, Felipe III a caballo, Colón y «Julia» |
 | `map.json` | Mapa ya preparado |
 | `mapa/` | Programas en Python que descargan los datos y generan `map.json` |
 | `pruebas/` | Pruebas automáticas con un navegador |
@@ -40,7 +44,7 @@ npx playwright install chromium
 node estrellas.js
 ```
 
-Cada archivo se ejecuta por separado y deja sus capturas en `pruebas/capturas/`. `atascos.js` necesita un argumento: `node atascos.js despues`. `exoticos.js` tiene varios modos: `juego`, `coste`, `movil`, `fallo` y `fotos` (`node exoticos.js fotos ferrari-tresd lambo-cola-22`). Cada prueba abre hasta cuatro navegadores: mejor no lanzar más de dos o tres a la vez.
+Cada archivo se ejecuta por separado y deja sus capturas en `pruebas/capturas/`. `atascos.js` necesita un argumento: `node atascos.js despues`. `exoticos.js` tiene varios modos: `juego`, `coste`, `movil`, `fallo` y `fotos` (`node exoticos.js fotos ferrari-tresd lambo-cola-22`). `gran-via.js` tiene los modos `juego`, `movil` y `fallo`. Cada prueba abre hasta cuatro navegadores: mejor no lanzar más de dos o tres a la vez.
 
 ## Rehacer el mapa
 
@@ -50,6 +54,10 @@ Con `pyarrow`, `shapely` y `matplotlib` instalados, desde la carpeta `mapa/`: `p
 
 Con Python 3.13 y `pip install bpy numpy shapely`: `PY=python3 coches/hazlos.sh`. Las medidas y formas están en `ferrari.py` y `lambo.py`; `taller.py` tiene las herramientas. Para ver fotos de control: `python3 ferrari.py construye` y `python3 ferrari.py fotos lado,tresd` (salen en `/tmp`).
 
+## Rehacer las esculturas
+
+Con `pip install numpy scipy scikit-image fast-simplification pillow`, desde la carpeta `estatuas/`: `python3 figuras.py` genera `estatuas.json` (un minuto). `python3 figuras.py julia --foto /tmp` saca una vista previa de una sola figura. Las herramientas de modelado están en `barro.py`.
+
 ## Créditos
 
-Mapa: © colaboradores de OpenStreetMap y Overture Maps Foundation, con licencia [ODbL](https://opendatacommons.org/licenses/odbl/). Los modelos de los coches están hechos desde cero para este juego. Las marcas que aparecen son de sus dueños; el juego no tiene relación con ellas.
+Mapa: © colaboradores de OpenStreetMap y Overture Maps Foundation, con licencia [ODbL](https://opendatacommons.org/licenses/odbl/). Los nombres y portales de los comercios salen de los datos abiertos de Overture; las fachadas y los interiores son una interpretación. Los modelos de los coches y las esculturas están hechos desde cero para este juego. Las marcas que aparecen son de sus dueños; el juego no tiene relación con ellas.

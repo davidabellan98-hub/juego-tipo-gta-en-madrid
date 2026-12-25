@@ -6,7 +6,7 @@ Promise.all([
 ...[1,2,3].map(k=>T('taxi'+k,{},async(p)=>{await p.click('#play');await sim(p,setup);console.log('taxi',k,await sim(p,()=>{startJob({n:'x',pay:0,steps:[{k:'fares',n:2}]});let t=0,l=[];while(G.job&&t<330){run(1);t++;if(t%40===0)l.push([P.x|0,P.z|0,G.job&&Math.hypot(G.job.mk[0]-P.x,G.job.mk[1]-P.z)|0,G.job&&G.job.t|0])}return JSON.stringify({t,fares:G.fares,money:G.money,fin:!G.job,l})}))})),
 T('encargos',{},async(p)=>{await p.click('#play');await sim(p,setup);console.log(await sim(p,()=>{const R=[];
  // 1: bocata. a pie en la recogida, coche hasta Cibeles
- startJob({...MIS[0],main:1});let t=0;while(G.job&&G.job.i===0&&t<200){const d=Math.hypot(P.x-G.job.mk[0],P.z-G.job.mk[1]);if(d<45&&P.car){const c=P.car;c.vx=c.vz=0;enter();window.pc=c;P.x=G.job.mk[0];P.z=G.job.mk[1]}run(1);t++}R.push(['recogida',t,G.job&&G.job.i,G.job&&G.job.t|0]);const c=window.pc;P.car=c;c.parked=0;P.x=c.x;P.z=c.z;t=0;while(G.job&&t<240){run(1);t++}R.push(['bocata',t,G.mi,G.money]);
+ startJob({...MIS[0],main:1});let t=0;while(G.job&&G.job.i===0&&t<200){const d=Math.hypot(P.x-G.job.mk[0],P.z-G.job.mk[1]);if(d<62&&P.car){const c=P.car;c.vx=c.vz=0;enter();window.pc=c;P.x=G.job.mk[0];P.z=G.job.mk[1]}run(1);t++}R.push(['recogida',t,G.job&&G.job.i,G.job&&G.job.t|0]);const c=window.pc;P.car=c;c.parked=0;P.x=c.x;P.z=c.z;t=0;while(G.job&&t<240){run(1);t++}R.push(['bocata',t,G.mi,G.money]);
  // 4: maleta y discoteca
  G.mi=3;startJob({...MIS[3],main:1});nextStep();t=0;while(G.job&&G.job.i===1&&t<260){run(1);t++}R.push(['a gunilla',t,G.job&&G.job.i]);G.inside=true;crowdInit();P.car=null;P.x=0;P.z=-10.9;P.y=0;run(1);R.push(['cabina',!G.job,G.mi,G.money]);
  // escalera

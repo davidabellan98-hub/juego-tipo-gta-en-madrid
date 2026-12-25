@@ -9,7 +9,10 @@ const fixB = o => { const x = o.p[0][0] / 10, z = o.p[0][1] / 10; for (const [f,
 
 /* ---------- pieles: fachada completa pintada a medida, repetida por crujias ---------- */
 const SKINS = {};
-function skinMat(w, h, f) { const lit = cv(w, h, g => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); }), L = lit.getContext('2d'), day = cv(w, h, g => f(g, L)); return new THREE.MeshLambertMaterial({ map: tex(day), emissiveMap: tex(lit), emissive: '#fff', emissiveIntensity: 0, vertexColors: true }); }
+function skinMat(w, h, f) { // en el movil, a media resolucion; la luz de noche siempre a la mitad que el dia
+  const k = TOUCH ? .5 : 1, lit = cv(w * k / 2, h * k / 2, g => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); }), L = lit.getContext('2d'); L.scale(k / 2, k / 2);
+  const day = cv(w * k, h * k, g => { g.scale(k, k); f(g, L); }); return new THREE.MeshLambertMaterial({ map: tex(day), emissiveMap: tex(lit), emissive: '#fff', emissiveIntensity: 0, vertexColors: true });
+}
 const grain = (g, w, h, n = 2600) => { for (let i = 0; i < n; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '70,50,30' : '255,250,235'},${rnd(.02, .09)})`; g.fillRect(rnd(w), rnd(h), rnd(2, 16), rnd(1, 5)); } };
 const glass = (g, L, x, y, w, h, on, bar = 1) => { const k = g.createLinearGradient(0, y, 0, y + h); k.addColorStop(0, '#6a8194'); k.addColorStop(1, '#1c2732'); g.fillStyle = k; g.fillRect(x, y, w, h); if (on) { L.fillStyle = pick(['#ffd58a', '#ffc46b', '#ffe9bd']); L.fillRect(x, y, w, h); } if (bar) { g.fillStyle = '#efe9dd'; g.fillRect(x + w / 2 - 1.5, y, 3, h); g.fillRect(x, y + h * .32, w, 3); L.fillStyle = '#000'; L.fillRect(x + w / 2 - 1.5, y, 3, h); L.fillRect(x, y + h * .32, w, 3); } };
 function makeSkins() {
@@ -36,11 +39,11 @@ function makeSkins() {
   SKINS.prensa = { bay: 3.4, n: 4, H: 13.6, roof: '#9c5a42', mat: skinMat(1024, 1024, (g, L) => { g.fillStyle = '#b56a4c'; g.fillRect(0, 0, 1024, 1024); for (let y = 0; y < 1024; y += 8) for (let x = (y / 8 % 2) * 10; x < 1024; x += 20) { g.fillStyle = `rgba(${rnd() < .5 ? '70,25,10' : '255,200,160'},${rnd(.04, .18)})`; g.fillRect(x, y, 19, 7); } for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { const x = c * 256, y = r * 256; g.fillStyle = '#eadcc2'; g.fillRect(x + 60, y + 34, 136, 178); g.fillRect(x + 50, y + 208, 156, 14); glass(g, L, x + 72, y + 46, 112, 158, rnd() < .5); } }) };
   // Cines Callao: revoco crema casi ciego con molduras art deco
   SKINS.cine = { bay: 5, n: 4, H: 14, roof: '#c9bfab', mat: skinMat(1024, 1024, (g, L) => { g.fillStyle = '#ead9b8'; g.fillRect(0, 0, 1024, 1024); grain(g, 1024, 1024, 4000); for (const y of [0, 330, 674]) { g.fillStyle = '#f9efd8'; g.fillRect(0, y, 1024, 26); g.fillStyle = '#8a744a66'; g.fillRect(0, y + 26, 1024, 5); for (let x = 0; x < 1024; x += 64) { g.fillStyle = '#c9a868'; g.fillRect(x + 18, y + 40, 28, 7); g.fillRect(x + 27, y + 47, 10, 22); } } for (let c = 0; c < 4; c++) { const x = c * 256; for (const a of [0, 12, 24]) { g.fillStyle = a % 24 ? '#d2bd93' : '#f9efd8'; g.fillRect(x + a, 60, 8, 270); g.fillRect(x + a, 390, 8, 284); g.fillRect(x + a, 734, 8, 290); } if (c % 2) for (const y of [120, 456, 800]) { g.fillStyle = '#f9efd8'; g.fillRect(x + 92, y - 12, 100, 176); glass(g, L, x + 104, y, 76, 152, rnd() < .6); } } }) };
-  monteraSkins(); for (const k in SKINS) SKINS[k].B = new Buf(); nightThings.push(n => { for (const k in SKINS) SKINS[k].mat.emissiveIntensity = n * .9; });
+  monteraSkins(); gvSkins(); plazaSkins(); for (const k in SKINS) SKINS[k].B = new Buf(); nightThings.push(n => { for (const k in SKINS) SKINS[k].mat.emissiveIntensity = n * .9; });
 }
 function skinOf(o) { const n = o.n || '', x = o.p[0][0] / 10, z = o.p[0][1] / 10, mk = monteraSkin(o, x, z); if (mk) return mk;
   if (/^Presidencia de la Com/.test(n)) return SKINS.correos; if (/Palacio de Cibeles/.test(n)) return SKINS.cibeles; if (/^FNAC/.test(n)) return SKINS.fnac; if (/Palacio de la Prensa/.test(n)) return SKINS.prensa;
-  if (/^El Corte/.test(n) && x > -50 && x < 14 && z > -14 && z < 62) return SKINS.eci; if (o.h > 6 && x > -128 && x < -88 && z > -32 && z < 14) return SKINS.cine; return null; }
+  if (/^El Corte/.test(n) && x > -50 && x < 14 && z > -14 && z < 62) return SKINS.eci; if (o.h > 6 && x > -128 && x < -88 && z > -32 && z < 14) return SKINS.cine; const pl = plazaSkin(o, x, z); if (pl) return pl; const g = gvCerca(x, z); return g && g[2] < 24 ? gvSkin(o, x, z) : null; }
 
 /* ---------- piezas comunes ---------- */
 // lamina pintada y pegada a la pared a->b (la normal mira hacia fuera). lit: 0 pintura, 1 luz propia
@@ -50,7 +53,7 @@ function plate(ax, az, bx, bz, y0, y1, px, f, { out = .3, lit = 0, night: nn = .
   const m = new THREE.Mesh(new THREE.PlaneGeometry(l, h), mat); m.position.set((ax + bx) / 2 + nx * out, (y0 + y1) / 2, (az + bz) / 2 + nz * out); m.rotation.y = Math.atan2(nx, nz); scene.add(m); return m;
 }
 const label = (bg, fg, t, font = 'Bungee', k = .7) => (g, w, h) => { if (bg) { g.fillStyle = bg; g.fillRect(0, 0, w, h); } g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; const L = t.split('\n'); g.font = `700 ${h / L.length * k}px ${font},Arial`; L.forEach((s, i) => g.fillText(s, w / 2, h * (i + .53) / L.length, w * .94)); };
-const oval = (x, z, rx, rz, n = 16) => { for (let i = 0; i < n; i++) { const a = i / n * 2 * PI, b = (i + 1) / n * 2 * PI; addWall(x + Math.cos(b) * rx, z + Math.sin(b) * rz, x + Math.cos(a) * rx, z + Math.sin(a) * rz); } };
+const oval = (x, z, rx, rz, n = 16) => { for (let i = 0; i < n; i++) { const a = i / n * 2 * PI, b = (i + 1) / n * 2 * PI; addWall(x + Math.cos(a) * rx, z + Math.sin(a) * rz, x + Math.cos(b) * rx, z + Math.sin(b) * rz); } };
 const solidBox = (x, z, w, d, ry) => { const c = Math.cos(ry), s = Math.sin(ry), q = (a, b) => [x + a * c + b * s, z - a * s + b * c], P = [q(-w / 2, -d / 2), q(w / 2, -d / 2), q(w / 2, d / 2), q(-w / 2, d / 2)]; const o = (P[1][0] - P[0][0]) * (P[2][1] - P[1][1]) - (P[1][1] - P[0][1]) * (P[2][0] - P[1][0]) > 0; for (let i = 0; i < 4; i++) { const a = P[i], b = P[(i + 1) % 4]; o ? addWall(...a, ...b) : addWall(...b, ...a); } };
 const flag = (x, y, z, cols, s = 1) => [['c', .1 * s, 5 * s, .1 * s, x, y + 2.5 * s, z, '#ddd'], ...cols.map((c, i) => ['b', 2.3 * s, .5 * s, .05, x + 1.2 * s, y + (4.7 - i * .5) * s, z, c])];
 const ESP = ['#c60b1e', '#ffc400', '#c60b1e'], MAD = ['#c8102e', '#c8102e', '#c8102e'], AYT = ['#6d1a36', '#6d1a36', '#6d1a36'], EUR = ['#1b3f94', '#1b3f94', '#1b3f94'];
