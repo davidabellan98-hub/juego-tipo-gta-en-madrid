@@ -1,0 +1,19 @@
+// Tomas Breton 47 y su jardin: aceras y senderos transitables, banco, muros y vallas que paran, nada en la calzada, trafico de ida y vuelta, aparcamiento y coste. node jardin.js [juego|movil]
+const T=require('./base.js'),q=process.argv[2]||'juego',ok=(n,b,x='')=>{console.log(b?'  ok ':'  MAL',n,x);if(!b)process.exitCode=1};
+T('jardin-'+q,q==='movil'?{viewport:{width:844,height:390},hasTouch:true,isMobile:true}:{},async(p,s)=>{
+ await p[q==='movil'?'tap':'click']('#play');await p.waitForFunction(()=>G.on&&!ZON.tapado);
+ const r=await p.evaluate(()=>{G.paused=true;const o={};
+  const an=pts=>{[P.x,P.z]=pts[0];P.y=0;P.st='walk';P.car=null;let i=1,n=0;while(i<pts.length&&n++<60*90){const[x,z]=pts[i];if(hyp(x-P.x,z-P.z)<.5){i++;continue}cam.yaw=Math.atan2(x-P.x,z-P.z);I.x=0;I.y=1;cars.length=0;footStep(1/60)}I.y=0;return i===pts.length?0:[Math.round(P.x*10)/10,Math.round(P.z*10)/10]};
+  o.bloque=an([9,16,24,32,40,48,56,64,70].map(s=>jdP(s,1.6)));o.acera=an([nbQ(7,-5.4),nbQ(16,-5.4),nbQ(26,-5.4),jdP(15,13.4),jdP(26,13),jdP(36,12.6),jdP(46,11.9),jdP(60,10.8)]);
+  o.glorieta=an([jdP(26,12.6),JD_C,jdC(.3,6.5),JD_C,jdP(26,12.6)]);o.rampa=an([jdP(14.5,14.4),...[1.75,1.4,1,.6,.3,.05].map(a=>jdC(a,9.55)),jdC(.045,12.4),[1073,2382.8],[1074.6,2385.6],[1078.2,2385.9]]);
+  o.casa=an([nbQ(6.2,4.1),nbQ(16,4),nbQ(27,3.9),jdP(6,2.4),jdP(3,1)]);o.parque=an([[1055.2,2411.4],[1050.5,2407.4],[1044.6,2401.2],[1044.5,2397]]);
+  o.banco=an([JD_C,jdC(.3,11)])!==0;o.muro=an([jdC(1,9.6),jdC(1,13)])!==0;o.pintadas=an([jdN(60,5),jdN(60,.5)])!==0;o.tablas=an([[1072,2378.6],[1078,2383]])!==0;o.garaje=an([jdP(4,4),jdP(4,-3)])!==0;o.viejo=an([[1039,2389.6],[1039.6,2395]])!==0;o.seto=an([nbQ(18,-6),nbQ(18,-11)])!==0;
+  const e=W.edges.find(e=>e.a===1047&&e.b===1048);o.calzada=[...posts.values()].flat().filter(p=>p.x>1030&&p.x<1070&&p.z>2325&&p.z<2412&&proj(e,p.x,p.z)[0]<e.w/2).map(p=>[+p.x.toFixed(1),+p.z.toFixed(1),p.k]);
+  o.muros=(L=>{for(let s=6;s<e.len-1;s+=1.5){const p=along(e,1,s,0);if(pushOut(p.x,p.z,1.4))L.push([Math.round(p.x),Math.round(p.z)])}return L})([]);o.fila=PLAZAS_A.filter(p=>p.z<2400).length;o.locales=W.surRot.filter(([h])=>enJardin(h.x,h.z)).length;return o});
+ for(const[k,n]of Object.entries({bloque:'acera del 47',acera:'acera del jardin',glorieta:'glorieta',rampa:'rampa, jardin y parque infantil',casa:'del cruce al garaje',parque:'entrada al parque de la valla'}))ok(n,!r[k],JSON.stringify(r[k]));
+ for(const[k,n]of Object.entries({banco:'banco curvo',muro:'muro curvo',pintadas:'muro de las pintadas',tablas:'valla de colores',garaje:'garaje',viejo:'muro viejo',seto:'seto'}))ok(n+' para',r[k]);
+ ok('nada en la calzada',!r.calzada.length,JSON.stringify(r.calzada));ok('calzada sin muros',!r.muros.length,JSON.stringify(r.muros));ok('coches aparcados',r.fila>=4,r.fila);ok('sin locales inventados',r.locales===0,r.locales);
+ // un coche sube hasta el fondo y otro baja
+ const t=await p.evaluate(()=>[1,-1].map(d=>{const e=W.edges.find(e=>e.a===1047&&e.b===1048);cars.length=0;peds.length=0;[P.x,P.z]=jdP(30,1.6);const a=along(e,d,4,1.2),c=newCar('turismo',a.x,a.z,Math.atan2(a.tx,a.tz),{ai:1,e,d,ln:0,s:4});c.nx=nextEdge(c,e,d);let m=0,n=0;for(;n<60*60&&c.e===e&&!c.gone;n++){aiCar(c,1/60);if(c.e===e&&c.d===d)m=Math.max(m,proj(e,c.x,c.z)[0])}cars.length=0;return{sale:n<3600,s:Math.round(n/60),desvio:+m.toFixed(2)}}));/* al fondo no hay salida: el coche llega y se retira */ok('el trafico sube y baja',t.every(v=>v.sale&&v.desvio<2.6),JSON.stringify(t));
+ for(const[n,v]of[['calle',[[1049.1,2389.1],-2.75]],['glorieta',[[1044.6,2379.4],2.2]]]){const c=await p.evaluate(async([[x,z],y])=>{[P.x,P.z]=[x,z];P.y=0;cam.yaw=P.yaw=y;cam.pitch=.05;G.time=12;G.paused=false;await new Promise(r=>setTimeout(r,2200));return[renderer.info.render.triangles,renderer.info.render.calls]},v);ok('coste de dibujo, '+n,c[0]<620000,c.join());await s('jardin-'+q+'-'+n)}
+});
