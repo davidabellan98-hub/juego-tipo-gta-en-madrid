@@ -10,7 +10,8 @@ const zBlobs = new Map(); // un mismo lienzo puede servir a varias texturas
 function zGuarda(c) {
   const c0 = c;
   let b = zBlobs.get(c); if (b) return b; const g = zMini.getContext('2d', { willReadFrequently: true }); g.clearRect(0, 0, 64, 64); g.drawImage(c, 0, 0, 64, 64); const d = g.getImageData(0, 0, 64, 64).data; let alfa = false; for (let i = 3; i < d.length; i += 4) if (d[i] < 255) { alfa = true; break; }
-  if (TOUCH && c.width * c.height > 6e5) { const m = document.createElement('canvas'); m.width = Math.round(c.width * .66); m.height = Math.round(c.height * .66); const k = m.getContext('2d'); k.imageSmoothingQuality = 'high'; k.drawImage(c, 0, 0, m.width, m.height); c = m; } // en el móvil, las más grandes a dos tercios
+  const negra = c.luz && !alfa && d.every((v, i) => i % 4 === 3 || !v), menos = negra ? 8 / Math.max(c.width, c.height) : !TOUCH ? 1 : c.luz === 1 ? .5 : c.width * c.height > 6e5 ? .66 : 1;
+  if (menos < 1) { const m = document.createElement('canvas'); m.width = Math.max(4, Math.round(c.width * menos)); m.height = Math.max(4, Math.round(c.height * menos)); const k = m.getContext('2d'); k.imageSmoothingQuality = 'high'; k.drawImage(c, 0, 0, m.width, m.height); c = m; } // en el móvil, las más grandes a dos tercios y las luces de las fachadas a la mitad; sin una sola luz, al mínimo
   b = new Promise(ok => c.toBlob(ok, alfa ? 'image/png' : 'image/jpeg', .93)).then(b => { if (b) { b.w = c.width; b.h = c.height; } if (c !== c0) c.width = c.height = 0; return b; }); zBlobs.set(c0, b); return b;
 }
 /* se llama entre barrio y barrio al construir: así nunca se acumulan todos los lienzos a la vez */

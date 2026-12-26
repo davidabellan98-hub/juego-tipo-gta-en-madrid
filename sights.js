@@ -11,7 +11,7 @@ const fixB = o => { const x = o.p[0][0] / 10, z = o.p[0][1] / 10; for (const [f,
 const SKINS = {};
 function skinMat(w, h, f) { // en el movil, a media resolucion; la luz de noche siempre a la mitad que el dia
   const k = TOUCH ? .5 : 1, lit = cv(w * k / 2, h * k / 2, g => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); }), L = lit.getContext('2d'); L.scale(k / 2, k / 2);
-  const day = cv(w * k, h * k, g => { g.scale(k, k); f(g, L); }); return new THREE.MeshLambertMaterial({ map: tex(day), emissiveMap: tex(lit), emissive: '#fff', emissiveIntensity: 0, vertexColors: true });
+  const day = cv(w * k, h * k, g => { g.scale(k, k); f(g, L); }); lit.luz = 2; return new THREE.MeshLambertMaterial({ map: tex(day), emissiveMap: tex(lit), emissive: '#fff', emissiveIntensity: 0, vertexColors: true });
 }
 const grain = (g, w, h, n = 2600) => { for (let i = 0; i < n; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '70,50,30' : '255,250,235'},${rnd(.02, .09)})`; g.fillRect(rnd(w), rnd(h), rnd(2, 16), rnd(1, 5)); } };
 const glass = (g, L, x, y, w, h, on, bar = 1) => { const k = g.createLinearGradient(0, y, 0, y + h); k.addColorStop(0, '#6a8194'); k.addColorStop(1, '#1c2732'); g.fillStyle = k; g.fillRect(x, y, w, h); if (on) { L.fillStyle = pick(['#ffd58a', '#ffc46b', '#ffe9bd']); L.fillRect(x, y, w, h); } if (bar) { g.fillStyle = '#efe9dd'; g.fillRect(x + w / 2 - 1.5, y, 3, h); g.fillRect(x, y + h * .32, w, 3); L.fillStyle = '#000'; L.fillRect(x + w / 2 - 1.5, y, 3, h); L.fillRect(x, y + h * .32, w, 3); } };

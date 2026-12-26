@@ -37,7 +37,7 @@ const eul = new THREE.Euler(), qua = new THREE.Quaternion();
 // piezas: [tipo, sx, sy, sz, x, y, z, color, ry, rx, rz]  b = caja, c = cilindro, k = cono, s = esfera, t = aro
 function prims(list) {
   return mergeG(list.map(([t, sx, sy, sz, x, y, z, c, ry = 0, rx = 0, rz = 0]) => {
-    const g = t === 'b' ? new THREE.BoxGeometry(1, 1, 1) : t === 'c' ? new THREE.CylinderGeometry(.5, .5, 1, 14) : t === 'k' ? new THREE.CylinderGeometry(.02, .5, 1, 12) : t === 'o' ? new THREE.IcosahedronGeometry(.5, 0) : t === 'e' ? new THREE.CylinderGeometry(.5, .5, 1, 8).rotateY(PI / 8) : t === 'f' ? new THREE.CylinderGeometry(.4, .5, 1, 3, 1, true) : t === 'p' ? new THREE.CylinderGeometry(.5, .5, 1, 6, 1, sz < .15) : t === 't' ? new THREE.TorusGeometry(.5, .025, 6, 28) : new THREE.SphereGeometry(.5, 14, 10);
+    const g = t === 'b' ? new THREE.BoxGeometry(1, 1, 1) : t === 'c' ? new THREE.CylinderGeometry(.5, .5, 1, Math.max(sx, sz) < .1 ? 6 : Math.max(sx, sz) < .2 ? 9 : 14) : t === 'k' ? new THREE.CylinderGeometry(.02, .5, 1, 12) : t === 'o' ? new THREE.IcosahedronGeometry(.5, 0) : t === 'e' ? new THREE.CylinderGeometry(.5, .5, 1, 8).rotateY(PI / 8) : t === 'f' ? new THREE.CylinderGeometry(.4, .5, 1, 3, 1, true) : t === 'p' ? new THREE.CylinderGeometry(.5, .5, 1, 6, 1, sz < .15) : t === 't' ? (sx < .5 ? new THREE.TorusGeometry(.5, .03, 3, 14) : new THREE.TorusGeometry(.5, .025, 6, 28)) : sx < .22 ? new THREE.SphereGeometry(.5, 8, 6) : new THREE.SphereGeometry(.5, 14, 10); // lo menudo, con menos caras
     return [g, c, new M4().compose(new V3(x, y, z), qua.setFromEuler(eul.set(rx, ry, rz, 'YXZ')), new V3(sx, sy, sz))];
   }));
 }
@@ -88,7 +88,7 @@ function facade(style) {
       } else { pane(x + 6, y + 16, 116, 92); g.fillStyle = '#ffffff26'; g.fillRect(x + 12, y + 20, 34, 84); g.fillStyle = '#c8c8c8'; g.fillRect(x + 62, y + 16, 3, 92); }
     }
   });
-  return new THREE.MeshLambertMaterial({ map: tex(day), emissiveMap: tex(lit), emissive: '#fff', emissiveIntensity: 0, vertexColors: true });
+  lit.luz = 1; return new THREE.MeshLambertMaterial({ map: tex(day), emissiveMap: tex(lit), emissive: '#fff', emissiveIntensity: 0, vertexColors: true });
 }
 const SHOPS = [['BAR MANOLO', '#7a1420', '#ffe9b0'], ['FARMACIA', '#0f7a3d', '#fff'], ['CHURRERÍA', '#e0a020', '#3a1a00'], ['LOTERÍA', '#1b4fa8', '#ffe14a'], ['MODA', '#161616', '#fff'], ['LIBROS', '#3f2a1c', '#f5dfb0'], ['JAMONES', '#a01c1c', '#fff'], ['CAFÉ', '#2d4a3a', '#f3e6c8'], ['ZAPATOS', '#d8d2c6', '#222'], ['TABACOS', '#6d2e10', '#ffcf4a'], ['TEATRO', '#5a0f2e', '#ffd86b'], ['HOSTAL', '#224', '#fff'], ['SOUVENIRS', '#e4152b', '#ffd400'], ['MÓVILES', '#0a6fd0', '#fff'], ['PORTAL', '', ''], ['CALAMARES', '#f3c21b', '#5b1200']];
 function shops() {
@@ -106,7 +106,7 @@ function shops() {
       L.fillStyle = b; L.fillRect(x + 8, y + 22, 240, 52); L.fillStyle = f; L.font = g.font; L.textAlign = 'center'; L.fillText(t, x + 128, y + 61, 224);
     });
   });
-  return new THREE.MeshLambertMaterial({ map: tex(day), emissiveMap: tex(lit), emissive: '#fff', emissiveIntensity: 0, vertexColors: true });
+  lit.luz = 1; return new THREE.MeshLambertMaterial({ map: tex(day), emissiveMap: tex(lit), emissive: '#fff', emissiveIntensity: 0, vertexColors: true });
 }
 const speck = (base, a, n, s = 3) => cv(256, 256, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h); for (let i = 0; i < n; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '0,0,0' : '255,255,255'},${rnd(a)})`; g.fillRect(rnd(w), rnd(h), rnd(1, s), rnd(1, s)); } });
 const paver = (base, k, w0, h0) => { const c = speck(base, .09, 2500); const g = c.getContext('2d'); g.strokeStyle = k; g.lineWidth = 2; for (let y = 0, r = 0; y < 256; y += h0, r++) { g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); for (let x = r % 2 * w0 / 2; x <= 256; x += w0) { g.moveTo(x, y); g.lineTo(x, y + h0); } g.stroke(); } return c; };
@@ -182,7 +182,7 @@ async function buildWorld(rec, onP) {
   W.adj = Array.from({ length: W.nodes }, () => []);
   const path = (p) => { const x = [], z = [], s = [0]; for (let i = 0; i < p.length; i += 2) { x.push(p[i] / 10); z.push(p[i + 1] / 10); } for (let i = 1; i < x.length; i++) s.push(s[i - 1] + hyp(x[i] - x[i - 1], z[i] - z[i - 1])); return { x, z, s, len: s[s.length - 1] }; };
   const LM = meta.lim, borde = (x, z) => { let d = 1e9; for (let i = 0; i < LM.length; i += 2) { const j = (i + 2) % LM.length, ax = LM[i] / 10, az = LM[i + 1] / 10, bx = LM[j] / 10 - ax, bz = LM[j + 1] / 10 - az, t = clamp(((x - ax) * bx + (z - az) * bz) / (bx * bx + bz * bz), 0, 1); d = Math.min(d, hyp(x - ax - bx * t, z - az - bz * t)); } return d; };
-  const gnd = new Map(), bbuf = new Map(), bs = []; arreglaMapa(rec); bretonRec(rec); jardinRec(rec);
+  const gnd = new Map(), bbuf = new Map(), bs = []; arreglaMapa(rec); bretonRec(rec); jardinRec(rec); vecinosRec(rec);
   for (const o of rec) {
     if (o.k === 'e') { const e = { ...path(o.p), a: o.a, b: o.b, w: o.w, o: o.o, c: o.c, n: o.n, i: W.edges.length, tun: !!o.t }; if (e.len < .2) e.len = .2; e.out = !!o.u || e.x.some((v, i) => borde(v, e.z[i]) < e.w / 2 + 2); W.edges.push(e); // out: se sale del mapa jugable
       if (e.tun) { W.tun.push(e); continue; } // el trafico no entra en el tunel: acaba en la boca
@@ -247,7 +247,7 @@ async function buildWorld(rec, onP) {
   for (const C of bbuf.values()) C.forEach((B, i) => { const m = B.mesh(i === 5 ? roofMat : nightMats[i]); if (m) { m.castShadow = m.receiveShadow = true; scene.add(m); } });
   for (const k in SKINS) { const m = SKINS[k].B.mesh(SKINS[k].mat); if (m) { m.castShadow = m.receiveShadow = true; scene.add(m); } }
   onP(.92); await tick();
-  for (const f of [arbolesSur, props, landmarks, sights, granVia, plazas, sur, casaFuera, barrio, manzana, ...JUANA, ...ALONSO, ...BRETON, ...JARDIN, xmas, buildClubDoor]) { f(); await zonaSuelta(); } texAbre = false;
+  for (const f of [arbolesSur, props, landmarks, sights, granVia, plazas, sur, casaFuera, barrio, manzana, ...JUANA, ...ALONSO, ...BRETON, ...JARDIN, ...VECINOS, xmas, buildClubDoor]) { f(); await zonaSuelta(); } texAbre = false;
   onP(.97); await tick(); buildClub(); buildCasino(); buildCasa();
   const lim = W.lim = LM; for (let i = 0; i < lim.length; i += 2) { const j = (i + 2) % lim.length; addWall(lim[j] / 10, lim[j + 1] / 10, lim[i] / 10, lim[i + 1] / 10); addWall(lim[i] / 10, lim[i + 1] / 10, lim[j] / 10, lim[j + 1] / 10); } // borde del mapa, al final para que nadie lo tome por fachada
   const nuevo = []; scene.traverse(o => { if (!antes.has(o)) nuevo.push(o); }); return nuevo;
