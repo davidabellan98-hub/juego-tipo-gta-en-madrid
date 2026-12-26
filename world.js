@@ -247,7 +247,7 @@ async function buildWorld(rec, onP) {
   for (const C of bbuf.values()) C.forEach((B, i) => { const m = B.mesh(i === 5 ? roofMat : nightMats[i]); if (m) { m.castShadow = m.receiveShadow = true; scene.add(m); } });
   for (const k in SKINS) { const m = SKINS[k].B.mesh(SKINS[k].mat); if (m) { m.castShadow = m.receiveShadow = true; scene.add(m); } }
   onP(.92); await tick();
-  for (const f of [arbolesSur, props, landmarks, sights, granVia, plazas, sur, casaFuera, barrio, manzana, xmas, buildClubDoor]) { f(); await zonaSuelta(); } texAbre = false;
+  for (const f of [arbolesSur, props, landmarks, sights, granVia, plazas, sur, casaFuera, barrio, manzana, ...JUANA, xmas, buildClubDoor]) { f(); await zonaSuelta(); } texAbre = false;
   onP(.97); await tick(); buildClub(); buildCasino(); buildCasa();
   const lim = W.lim = LM; for (let i = 0; i < lim.length; i += 2) { const j = (i + 2) % lim.length; addWall(lim[j] / 10, lim[j + 1] / 10, lim[i] / 10, lim[i + 1] / 10); addWall(lim[i] / 10, lim[i + 1] / 10, lim[j] / 10, lim[j + 1] / 10); } // borde del mapa, al final para que nadie lo tome por fachada
   const nuevo = []; scene.traverse(o => { if (!antes.has(o)) nuevo.push(o); }); return nuevo;

@@ -26,8 +26,8 @@ y abre <http://localhost:8000>. Los controles están en el menú del juego. En c
 | `sur.js` | Paseo del Prado, Atocha, Delicias y Legazpi: portales y tiendas, arbolado, estación, museos, fuentes, Botánico, Cuesta de Moyano y Matadero |
 | `casa.js` | La casa del jugador (Tomás Bretón, 39): fachada según fotos, con el arco del portal y el bar Casa Pedro, piso por dentro y coche propio |
 | `barrio.js` | Barrio de Tomás Bretón (comercios de las calles vecinas, colonia de los Ferroviarios, contenedores, motos, pistas) y parque Tierno Galván: Planetario, túnel, auditorio, miradores, lago y pasarela |
-| `manzana.js` | La manzana de casa a partir de fotos de la calle: muro y pabellones de Yeserías, Tomás Bretón 58, Cafetería Fátima, plaza Casar de Cáceres con la pista en alto, y coches aparcados |
-| `juana.js` | Calle de Juana Doña a partir de fotos, de Tomás Bretón a Juan de Vera: la casa beis de la esquina, Talleres Delicias, el edificio de madera del 5, el banco cerrado del 2, las terrazas verdes del 4 y los balcones de hierro del 6 |
+| `manzana.js` | La manzana de casa a partir de fotos de la calle: muro, puerta y pabellones de Yeserías, Tomás Bretón 58, plaza Casar de Cáceres con la pista en alto, y coches aparcados |
+| `juana.js` | Calle de Juana Doña a partir de fotos, de Tomás Bretón a Juan de Vera. La casa beis de la esquina, Talleres Delicias, el edificio de madera del 5, el banco cerrado del 2, las terrazas verdes del 4 y la farmacia, la escuela de danza y el taller de turbos de los tres edificios gemelos (6, 8 y 10), el jardín en alto con rampa de la plaza Casar de Cáceres, y la esquina de la Cafetería Fátima |
 | `multi.js` | Partida con amigos, hasta tres jugadores: código de sala, nombres, coche compartido, disparos y golpes entre jugadores. Usa la función `room` de las páginas de Claude, así que fuera de ahí el juego funciona solo en solitario |
 | `people.js` | Personajes: aspecto, posturas, animaciones y sangre |
 | `gente.js` | Cómo se dibujan las personas: piezas de cuerpo y ropa, colores y articulaciones |
