@@ -10,5 +10,5 @@ module.exports=async(name,opt,fn)=>{
  await p.route('**/fonts.g*/**',r=>r.abort());
  const t0=Date.now();await p.goto('http://localhost:'+srv.address().port+'/');
  try{await p.waitForFunction(()=>!document.getElementById('play').disabled||/No se/.test(document.getElementById('play').textContent),null,{timeout:60000});console.log(name,'load',Date.now()-t0,'ms');
- const shot=n=>p.screenshot({path:`${__dirname}/capturas/${n}.png`,timeout:60000});await fn(p,shot);}catch(e){console.log(name,'FAIL',e.message.slice(0,500))}
+ const shot=n=>p.screenshot({path:`${__dirname}/capturas/${n}.png`,timeout:60000});await fn(p,shot);}catch(e){process.exitCode=1;console.log(name,'FAIL',e.message.slice(0,500))}
  console.log(name,'errors',[...new Set(errs)].slice(0,8));await b.close();srv.close();};
