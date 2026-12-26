@@ -78,7 +78,7 @@ const moto = c => [['c', .16, .62, .62, 0, .31, .68, '#17181a', 0, 0, PI / 2], [
 function aceras(O) {
   const COL = ['#d8a516', '#1f62a8', '#2f7a3f', '#6a6f74', '#8a5a34'], pon = (lista, X, Z, a, r) => { O.pieza(lista, X, Z, a); addPost({ x: X, z: Z, r, k: 'b' }); }; let c = 0;
   for (const k of ['breton', 'juana', 'vera', 'bolivar', 'eusebio', 'antracita', 'bronce', 'plomo']) for (const e of tramos(k)) { if (e.x[0] < 880 || e.len < 12 || e.out) continue; for (let s = 6; s < e.len - 5; s += 5.5) for (const f of [-1, 1]) {
-    c++; const p = along(e, 1, s, f * (e.w / 2 + .75)), a = Math.atan2(p.tx, p.tz), q = noise(c * 7.7); if (hyp(p.x - CASA.x, p.z - CASA.z) < 9 || hyp(p.x - 1024.5, p.z - 2486) < 9 || enBanda(p.x, p.z) || enJuana(p.x, p.z) || enAlonso(p.x, p.z) || altoPista(p.x, p.z) || !libre(p.x, p.z, .5) || calzada(p.x, p.z, .35)) continue;
+    c++; const p = along(e, 1, s, f * (e.w / 2 + .75)), a = Math.atan2(p.tx, p.tz), q = noise(c * 7.7); if (hyp(p.x - CASA.x, p.z - CASA.z) < 9 || hyp(p.x - 1024.5, p.z - 2486) < 9 || enBanda(p.x, p.z) || enJuana(p.x, p.z) || enAlonso(p.x, p.z) || enTramo(p.x, p.z) || enEusebio(p.x, p.z) || altoPista(p.x, p.z) || !libre(p.x, p.z, .5) || calzada(p.x, p.z, .35)) continue;
     if (q < .05) { for (let i = 0; i < 4; i++) { const w = along(e, 1, s + i * 1.75, f * (e.w / 2 + 1)); if (s + i * 1.75 > e.len - 5 || !libre(w.x, w.z, .55) || calzada(w.x, w.z, .5)) break; const h = COL[(c + i) % 5]; pon([['b', 1.35, 1.35, 1.55, 0, .8, 0, h], ['b', 1.42, .16, 1.62, 0, 1.52, 0, '#2a2d30'], ['b', .8, .22, .05, 0, 1.2, .8, '#17181a'], ['b', 1, .5, .04, 0, .7, .79, '#f4f4f0']], w.x, w.z, a + (f > 0 ? PI / 2 : -PI / 2), .75); } }
     else if (q < .16) for (let i = 0; i < 3; i++) { const w = along(e, 1, s + i * 1.05, f * (e.w / 2 + 1.15)); if (!libre(w.x, w.z, .3) || calzada(w.x, w.z, .55)) break; motoSitio(w.x, w.z, a + PI / 2 + .25, pick(['#c8102e', '#f1f1ee', '#1f3f7a', '#2a2d30', '#d8a516'])); }
     else if (q < .2) pon([['b', .5, 1.25, .5, 0, .72, 0, '#ffcd00'], ['b', .54, .16, .54, 0, 1.38, 0, '#1b3f94'], ['b', .36, .06, .03, 0, 1.12, .27, '#1b3f94'], ['b', .4, .1, .4, 0, .05, 0, '#2a2d30']], p.x, p.z, a + (f > 0 ? -PI / 2 : PI / 2), .35);
@@ -170,7 +170,7 @@ function rotulosBarrio(O, H) {
 const PLA = { x: 1667.6, z: 2996, ry: dir(.821, -.571), alto: 1.2 }, plaP = marcoEn(PLA.x, PLA.z, PLA.ry), plaCurva = a => 10.5 + 2.4 * (1 - ((a + 43) / 23) ** 2);
 // altura del suelo pisable: terraza, escalinata y rampa
 function altoCalle(x, z) {
-  const dx = x - PLA.x, dz = z - PLA.z; if (dx * dx + dz * dz > 6400) return altoPista(x, z); const C = Math.cos(PLA.ry), S = Math.sin(PLA.ry), a = dx * C - dz * S, b = dx * S + dz * C;
+  const dx = x - PLA.x, dz = z - PLA.z; if (dx * dx + dz * dz > 6400) return altoPista(x, z) || altoMuseo(x, z); const C = Math.cos(PLA.ry), S = Math.sin(PLA.ry), a = dx * C - dz * S, b = dx * S + dz * C;
   if (a < -66 || a > 10 || b < -1 || b > 24) return 0; if (a < -20) { const q = plaCurva(a), k = b - q; return k <= 0 ? 1.2 : k >= 7.2 ? 0 : 1.2 - .15 * Math.ceil(k / .9 - 1e-6); }
   if (a < -6) return b <= 10.5 ? 1.2 : Math.max(0, 1.2 * (1 - (b - 10.5) / 11)); return b <= 10.5 ? 1.2 : 0;
 }

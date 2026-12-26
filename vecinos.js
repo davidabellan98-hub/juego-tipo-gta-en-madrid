@@ -1,15 +1,15 @@
 'use strict';
 /* Los vecinos de Tomas Breton, 39, y la curva de Alonso Martos, a partir de fotos de la calle: la casa amarilla del garaje pintado (37), la casa parda (35), la blanca del arco rojo (33),
    los bloques de enfrente y, en la curva, el edificio de ladrillo del garaje, la terraza de celosia, el tejado a dos aguas y el muro pintado con su hiedra. */
-SINGULAR.push([990, 1031, 2464, 2486.5], [983, 1015, 2493, 2521]); for (const n of [30, 32, 33, 34, 35, 36, 37]) delete TIENDAS.breton[n];
+SINGULAR.push([990, 1031, 2464, 2486.5], [983, 1015, 2493, 2521]);
 // alturas y pieles de cada casa; los lados que tapaba un vecino mas alto quedan a la vista
 function vecinosRec(R) {
-  const T = [[1022.7, 2474.7, 8.2, 'v37', '#8f5a44'], [1022.7, 2473.4, 10.6, 'v35', '#8a5f48'], [1010.2, 2473.1, 8.6, 'v33', '#a8553a'], [1005.2, 2466.3, 17.6, 'v31', '#8f8a80'], [1015.1, 2460.8, 17, 'vescuela', '#9a8a7a'], [999.2, 2515, 21, 'v36', '#8a5a48']];
+  const T = [[1022.7, 2474.7, 8.2, 'v37', '#8f5a44'], [1022.7, 2473.4, 10.6, 'v35', '#8a5f48'], [1010.2, 2473.1, 8.6, 'v33', '#a8553a'], [1015.1, 2460.8, 17, 'vescuela', '#9a8a7a'], [999.2, 2515, 21, 'v36', '#8a5a48']];
   for (const [x, z, h, s, rc] of T) { const o = R.find(o => o.k === 'b' && Math.abs(o.p[0][0] - x * 10) < 2 && Math.abs(o.p[0][1] - z * 10) < 2); if (!o) continue; o.h = h; o.z = s; o.rc = rc; if (o.q && s !== 'v37') o.q = o.q.map(() => 0); }
 }
 function vecinosSkins() {
   const lisa = (c, H, r, W = 9, f) => pielM(H, W, 2, r, k => { k.b(c, 0, 0, W, H); grain(k.g, k.w, k.h, 400); for (let i = 0; i < 24; i++) k.b('#3a2a1a0d', rnd(W), rnd(H), rnd(.05, .4), rnd(.5, 3)); f && f(k); }, 160, 256);
-  SKINS.v37 = lisa('#dba63e', 8.2, '#8f5a44'); SKINS.v35 = lisa('#c9b3a2', 10.6, '#8a5f48'); SKINS.v33 = lisa('#e4ded0', 8.6, '#a8553a'); SKINS.v31 = lisa('#94836f', 17.6, '#8f8a80', 9, k => { for (let f = 1; f < 5; f++) jVent(k, 6.2, 1.2 + f * 3.3, 1.1, 1.4); });
+  SKINS.v37 = lisa('#dba63e', 8.2, '#8f5a44'); SKINS.v35 = lisa('#c9b3a2', 10.6, '#8a5f48'); SKINS.v33 = lisa('#e4ded0', 8.6, '#a8553a');
   // medianeras y patios que asoman por detras del muro pintado: paños ciegos de ladrillo y revoco, con alguna ventana
   SKINS.vescuela = pielM(17, 31, 4, '#9a8a7a', k => { const { b, lad } = k; lad('#a88470', 0, 0, 31, 17, .3, .1); b('#c6b5a2', 0, 0, 8.5, 17); b('#b9a794', 13.5, 0, 5.5, 14.2); b('#ab9482', 24, 0, 7, 17); grain(k.g, k.w, k.h, 1600); for (let i = 0; i < 40; i++) b('#4a3a2a10', rnd(31), rnd(4, 17), rnd(.1, .7), rnd(.6, 4)); for (let f = 0; f < 5; f++) for (const s of [9.7, 11.6, 20.3, 22.2]) jVent(k, s, 1.6 + f * 3.1, .95, 1.15); }, 768, 384);
   SKINS.v36 = pielM(21, 12, 3, '#8a5a48', k => { k.lad('#8d6552', 0, 0, 12, 21, .25, .09); for (let f = 0; f < 6; f++) for (const s of [1.4, 5.4, 9.4]) jVent(k, s, 4.6 + f * 2.8, 1.3, 1.4); }, 320, 512);
@@ -70,21 +70,10 @@ function casaArcoRojo(O) {
     for (const s of [4.7, 6.7]) { jVent(k, s, 1.3, .95, 2, { m: '#d6cfbe', p: 0 }); reja(k, s - .03, 1.25, 1.01, 2.1, '#17191b', 7); } alArco(k, 2.6, 1.1, 2.3, '#a02a28', '#2a1c1a', 0, .22); alPuerta(k, 2.6, 1.1, 2.3, '#4a2a22', '#a02a28'); b('#2c2a2a', .55, .1, 1.5, 2.6); k.v(.62, .5, 1.36, 2.1, 1); for (const s of [1, 3.8, 6.6]) jVent(k, s, 4.15, 1.05, 2.4, { m: '#efeadf', p: rnd(.2, .6) }); }, 88);
   alRosca(F, 3.15, 1.1, 2.3, '#a8302c', '#8f2624', 1, .26); for (const s of [1.52, 4.32, 7.12]) alHierro(F, s, 1.5, 4.08, .45, '#1b1c1e'); for (const s of [5.17, 7.17]) vecReja(F, s, 1.05, 1.25, 3.35, 0, '#17191b'); vecTejaroz(F, H, [['#b3614a', .14, .16], ['#a04a36', .14, .28], ['#8a5a48', .1, .4]]);
 }
-// 31: bloque de pisos con terrazas acristaladas
-function bloqueGris(O) {
-  const H = 17.6, F = new Fachada(O, 1006.2, 2481.8, 998.2, 2481, H, (k, l) => { const { b } = k; b('#a39684', 0, 0, l, H); grain(k.g, k.w, k.h, 700); b('#4a4642', 0, 0, l, 3.5); for (const [s, w] of [[.4, 2.6], [5, 2.6]]) { b('#8a8680', s, .1, w, 2.7); for (let y = .2; y < 2.8; y += .13) b('#0002', s, y, w, .03); } b('#5a3a28', 3.4, 0, 1.2, 2.6); for (let f = 0; f < 4; f++) for (const s of [.7, 3.4, 5.9]) jVent(k, s, 4.4 + f * 3.3, 1.35, 1.7, { m: '#e4e0d6' }); }, 42);
-  const L = []; for (let f = 0; f < 4; f++) { const y = 3.85 + f * 3.3; L.push(['b', 4.6, .16, .95, 2.7, y, .47, '#cfc8ba'], ['b', 4.6, .85, .05, 2.7, y + .5, .92, '#b5ab9a']); if (f % 2) L.push(['b', 4.5, 1.6, .05, 2.7, y + 1.75, .9, '#9fb6c4'], ...[0, 1, 2, 3, 4].map(i => ['b', .06, 1.6, .08, .48 + i * 1.12, y + 1.75, .92, '#f0f0ec'])); else for (const e of [.42, 4.98]) L.push(['b', .05, .85, .9, e, y + .5, .47, '#b5ab9a']); } F.rel(L); F.aire(6.6, 7.2); F.aire(6.6, 13.8);
-}
 /* ---------- los numeros pares, enfrente ---------- */
 function bloqueTerrazas(O) {
-  const H = 21, F = new Fachada(O, 1001, 2496.8, 1014, 2497.7, H, (k, l) => { const { b, lad } = k; lad('#8d6552', 0, 0, l, H, .25, .09); b('#2a2422', .2, 0, 6.2, 3.4); for (const s of [.2, 2.2, 4.3, 6.2]) lad('#7a5646', s, 0, .4, 3.4); for (const s of [.7, 2.7, 4.8]) for (let i = 0; i < 9; i++) b('#0e0f10', s + i * .17, 0, .03, 2.2); b('#a39c8e', 6.7, 0, 6.2, 3.4); for (const s of [7, 9.2, 11.3]) { b('#1f2426', s, .5, 1.6, 2.1); k.v(s + .06, .56, 1.48, 1.98, 1); b('#d9b62a', s, 2.7, 1.6, .55); b('#7a5a10', s + .15, 2.86, 1.3, .2); } for (let f = 0; f < 6; f++) { const y = 4 + f * 2.8; for (const [s, w] of [[1, 1.7], [4.2, 1.1], [7.4, 1.7], [10.6, 1.1]]) jVent(k, s, y + .1, w, 2.1, { m: '#e6e2d8', p: rnd(.1, .6) }); } }, 40);
+  const H = 21, F = new Fachada(O, 1001, 2496.8, 1014, 2497.7, H, (k, l) => { const { b, lad } = k; lad('#8d6552', 0, 0, l, H, .25, .09); b('#2a2422', .2, 0, 6.2, 3.4); for (const s of [.2, 2.2, 4.3, 6.2]) lad('#7a5646', s, 0, .4, 3.4); for (const s of [.7, 2.7, 4.8]) for (let i = 0; i < 9; i++) b('#0e0f10', s + i * .17, 0, .03, 2.2); b('#a39c8e', 6.7, 0, 6.2, 3.4); for (const s of [7, 9.2, 11.3]) { b('#1f2426', s, .5, 1.6, 2.1); k.v(s + .06, .56, 1.48, 1.98, 1); b('#d9b62a', s, 2.7, 1.6, .55); jRotulo(k, 'CORREOS', s + .1, 2.78, 1.4, .4, null, '#1f3a6a'); } for (let f = 0; f < 6; f++) { const y = 4 + f * 2.8; for (const [s, w] of [[1, 1.7], [4.2, 1.1], [7.4, 1.7], [10.6, 1.1]]) jVent(k, s, y + .1, w, 2.1, { m: '#e6e2d8', p: rnd(.1, .6) }); } }, 40);
   const L = [], R = '#8f3230'; for (let f = 0; f < 6; f++) { const y = 3.75 + f * 2.8; for (const [a, w, sal] of [[3.3, 6.2, 1.1], [9.8, 6.1, .95]]) { L.push(['b', w, .2, sal, a, y, sal / 2, '#b9aa9a'], ['b', w, .5, .1, a, y + .3, sal - .05, '#7d5848']); for (const e of [-1, 1]) L.push(['b', .1, .5, sal, a + e * (w / 2 - .05), y + .3, sal / 2, '#7d5848']); const cerr = noise(f * 3.1 + a) < .5; if (cerr) { L.push(['b', w * .55, 1.75, .06, a - w * .2, y + 1.45, sal - .08, '#93aebd'], ...Array.from({ length: 5 }, (_, i) => ['b', .07, 1.8, .1, a - w * .47 + i * w * .1375, y + 1.45, sal - .07, '#f1f1ec']), ['b', w * .55, .08, .1, a - w * .2, y + 1.6, sal - .07, '#f1f1ec']); } for (const q of [.68, .85, 1.02]) L.push(['b', w, .035, .035, a, y + q, sal - .05, R]); for (let i = 0; i <= 6; i++) L.push(['b', .035, .5, .035, a - w / 2 + i * w / 6, y + .8, sal - .05, R]); } } F.rel(L); for (const [s, y] of [[2.4, 8], [5.2, 13.6], [8.7, 10.8], [11.9, 16.4], [6.4, 5.4]]) F.aire(s, y); F.rel([['b', F.l + .1, .3, 1.3, F.l / 2, 20.85, .6, '#8a5040']]);
-}
-function bloquesClaros(O) {
-  const H = 20.8, A = new Fachada(O, 993.1, 2495.7, 1001, 2496.5, H, (k, l) => { const { b, lad } = k; lad('#b0694c', 0, 0, l, H, .25, .09); b('#efede6', 0, 3.6, 3.4, H); b('#b5b0a6', 0, 0, l, 3.5); b('#34302c', .5, 0, 2.2, 2.8); k.v(3.4, .4, 3.8, 2.4, 1); for (let f = 0; f < 5; f++) for (const [s, w] of [[.8, 1.6], [4.2, 1.1], [6.2, 1.1]]) jVent(k, s, 4.3 + f * 3.3, w, 1.95); }, 40);
-  A.rel(Array.from({ length: 5 }, (_, f) => [['b', 3.1, .16, .9, 1.65, 4.05 + f * 3.3, .45, '#e4e1d8'], ['b', 3.1, .85, .05, 1.65, 4.6 + f * 3.3, .88, '#cfd8dc'], ['b', 3.1, .06, .08, 1.65, 5.05 + f * 3.3, .88, '#f4f4f0']]).flat()); A.aire(3.9, 9); A.aire(3.9, 15.6);
-  const B = new Fachada(O, 985.2, 2495, 993.1, 2495.7, H, (k, l) => { const { b } = k; b('#e6ddc6', 0, 0, l, H); grain(k.g, k.w, k.h, 700); b('#c4b9a4', 0, 0, l, 3.7); b('#2c4a6a', .1, 3.8, .9, 16); for (let f = 0; f < 5; f++) { k.v(.15, 4 + f * 3.3, .8, 2.6, rnd() < .5); b('#d1c6ae', 1, 3.75 + f * 3.3, l, .14); for (const s of [1.7, 3.8, 5.9]) jVent(k, s, 4.1 + f * 3.3, 1, 2.3, { m: '#f4f0e4' }); } alPuerta(k, 3.7, 1.2, 2.8, '#3a2c22', '#d9cfba'); for (const s of [1.2, 5.6]) { b('#26282a', s, .3, 1.9, 2.6); k.v(s + .06, .36, 1.78, 2.48, 1); } }, 40);
-  for (let f = 0; f < 5; f++) for (const s of [2.2, 4.3, 6.4]) alHierro(B, s, 1.35, 4 + f * 3.3, .35, '#1b1c1e'); alCornisa(B, H, ['#d9cfba', '#efe7d4', '#c9bea6'], 1.4);
 }
 
 /* ---------- la curva: garaje de ladrillo, terraza de celosia y tejado a dos aguas ---------- */
@@ -131,4 +120,4 @@ function muroPintado(O) {
     else if (i === 1) { vecHiedra(F, .5, .9, 2.6, 40, .05, .4); vecHiedra(F, 2.2, 1.6, 1.1, 24, .02, .5); }
   }
 }
-const VECINOS = [[casaAmarilla], [casaParda, casaArcoRojo], [bloqueGris], [bloqueTerrazas], [bloquesClaros], [curvaCasas], [muroPintado]].map(L => () => { const O = new Obra(60); for (const f of L) f(O); O.lista(L[0] === muroPintado || L[0] === bloqueTerrazas || L[0] === bloquesClaros ? 110 : 150); });
+const VECINOS = [[casaAmarilla], [casaParda, casaArcoRojo], [bloqueTerrazas], [curvaCasas], [muroPintado]].map(L => () => { const O = new Obra(60); for (const f of L) f(O); O.lista(L[0] === muroPintado || L[0] === bloqueTerrazas ? 110 : 150); });
