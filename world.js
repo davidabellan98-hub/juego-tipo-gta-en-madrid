@@ -43,7 +43,8 @@ function prims(list) {
 }
 const vMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), glowMat = new THREE.MeshBasicMaterial({ vertexColors: true });
 function cv(w, h, f) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; }
-function tex(c, rep = true) { const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 6; return t; }
+const TEXS = []; let texAbre = true; // texturas de la calle a la espera de zonaSuelta()
+function tex(c, rep = true) { const t = new THREE.CanvasTexture(c); if (texAbre) TEXS.push(t); t.encoding = THREE.sRGBEncoding; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 6; return t; }
 class Buf {
   constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.i = []; }
   v(x, y, z, nx, ny, nz, u, v, c, s = 1) { this.p.push(x, y, z); this.n.push(nx * 127, ny * 127, nz * 127, 0); this.u.push(u, v); this.c.push(c.r * s * 255, c.g * s * 255, c.b * s * 255, 255); return this.p.length / 3 - 1; }
@@ -176,6 +177,7 @@ const CH = 260, chunks = new Map(), nightThings = [];
 const ringArea = r => { let a = 0; for (let i = 0; i < r.length; i += 2) { const j = (i + 2) % r.length; a += r[i] * r[j + 1] - r[j] * r[i + 1]; } return Math.abs(a) / 200; };
 
 async function buildWorld(rec, onP) {
+  const antes = new Set(); scene.traverse(o => antes.add(o));
   const meta = rec[0], nd = rec[1]; W.names = meta.names; [W.x0, W.z0, W.x1, W.z1] = meta.b; W.nodes = nd.p.length / 2; W.nx = i => nd.p[i * 2]; W.nz = i => nd.p[i * 2 + 1]; W.sig = new Set(nd.s);
   W.adj = Array.from({ length: W.nodes }, () => []);
   const path = (p) => { const x = [], z = [], s = [0]; for (let i = 0; i < p.length; i += 2) { x.push(p[i] / 10); z.push(p[i + 1] / 10); } for (let i = 1; i < x.length; i++) s.push(s[i - 1] + hyp(x[i] - x[i - 1], z[i] - z[i - 1])); return { x, z, s, len: s[s.length - 1] }; };
@@ -210,7 +212,7 @@ async function buildWorld(rec, onP) {
   }
   for (const B of mk.values()) { const m = B.mesh(GROUND.mark); m.renderOrder = -14; m.receiveShadow = true; scene.add(m); }
   /* edificios */
-  makeSkins(); W.pinn = [];
+  texAbre = true; await zonaSuelta(); makeSkins(); await zonaSuelta(); W.pinn = [];
   const terr = ['#b2694b', '#a65f45', '#bd7a58', '#9c5a42'].map(lin), grey = ['#a39c90', '#8f8a82', '#b7ada0'].map(lin), dome = lin('#39424e');
   for (let q = 0; q < bs.length; q++) {
     if (q % 900 === 0) { onP(.6 + .3 * q / bs.length); await tick(); }
@@ -245,9 +247,10 @@ async function buildWorld(rec, onP) {
   for (const C of bbuf.values()) C.forEach((B, i) => { const m = B.mesh(i === 5 ? roofMat : nightMats[i]); if (m) { m.castShadow = m.receiveShadow = true; scene.add(m); } });
   for (const k in SKINS) { const m = SKINS[k].B.mesh(SKINS[k].mat); if (m) { m.castShadow = m.receiveShadow = true; scene.add(m); } }
   onP(.92); await tick();
-  arbolesSur(); props(); landmarks(); sights(); granVia(); plazas(); sur(); casaFuera(); barrio(); manzana(); xmas(); buildClubDoor();
+  for (const f of [arbolesSur, props, landmarks, sights, granVia, plazas, sur, casaFuera, barrio, manzana, xmas, buildClubDoor]) { f(); await zonaSuelta(); } texAbre = false;
   onP(.97); await tick(); buildClub(); buildCasino(); buildCasa();
   const lim = W.lim = LM; for (let i = 0; i < lim.length; i += 2) { const j = (i + 2) % lim.length; addWall(lim[j] / 10, lim[j + 1] / 10, lim[i] / 10, lim[i + 1] / 10); addWall(lim[i] / 10, lim[i + 1] / 10, lim[j] / 10, lim[j + 1] / 10); } // borde del mapa, al final para que nadie lo tome por fachada
+  const nuevo = []; scene.traverse(o => { if (!antes.has(o)) nuevo.push(o); }); return nuevo;
 }
 // punto sobre una via. dir 1 = a->b
 const AP = { x: 0, z: 0, tx: 0, tz: 1 };
@@ -443,3 +446,4 @@ function clubUpdate(t, beat) { // beat: tiempo musical en negras
   club.p[0].intensity = 1 + 2.4 * k; club.p[1].intensity = 1.5; club.p[2].intensity = .6 + 2 * (Math.floor(beat) % 2 ? k : 0); club.lamps.forEach((l, i) => l.rotation.y = t * .06 * (i % 2 ? -1 : 1));
   const g = club.led.getContext('2d'); g.fillStyle = '#12020a'; g.fillRect(0, 0, 384, 144); for (let i = 0; i < 32; i++) { const h = (12 + 66 * Math.abs(Math.sin(i * .7 + t * 3) * Math.sin(i * .23 - t * 1.7))) * (.45 + .6 * k); g.fillStyle = `hsl(${hues * 360 + i * 2} 90% ${34 + k * 14}%)`; g.fillRect(i * 12 + 1, 144 - h, 10, h); } g.fillStyle = `rgba(255,${205 + 40 * k | 0},150,1)`; g.textAlign = 'center'; g.font = `700 ${58 + 7 * k}px Georgia,serif`; g.fillText('GUNILLA', 192, 78); club.ledT.needsUpdate = true;
 }
+texAbre = false;

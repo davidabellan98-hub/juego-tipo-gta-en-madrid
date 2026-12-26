@@ -1,7 +1,7 @@
 // Gran Vía, Cibeles, Plaza Mayor y Colón: comercios en su sitio, plazas accesibles, esculturas y nivel de detalle. node gran-via.js [juego|movil|fallo]
 const T=require('./base.js'),q=process.argv[2]||'juego',ok=(n,b,x='')=>console.log(b?'  ok ':'  MAL',n,x);
 if(q==='juego')T('gv-juego',{},async p=>{
- await p.click('#play');await p.waitForFunction(()=>EST.on,null,{timeout:20000});
+ await p.click('#play');await p.evaluate(()=>{EST.pedida||zonaEstatuas()});await p.waitForFunction(()=>EST.on,null,{timeout:20000});
  const r=await p.evaluate(()=>{const o={};
   const S=[...W.gvh].map(([n,L])=>[n,L.length]);o.port=S.length;o.sin=PORTALES.map(a=>a[0]).filter(n=>!W.gvh.has(n));o.huecos=S.reduce((a,b)=>a+b[1],0);
   // los pares miran al sur y los impares al norte
@@ -19,6 +19,6 @@ if(q==='juego')T('gv-juego',{},async p=>{
  ok('Plaza Mayor: salidas por los arcos',r.pm.filter(Boolean).length>=6,JSON.stringify(r.pm));ok('Cibeles rodeable',r.cib.every(Boolean),JSON.stringify(r.cib));ok('nada invade la calzada',r.ninv===0,JSON.stringify(r.inv||''));
  ok('esculturas',r.est===37,r.est);ok('detalle cerca/lejos',/cibeles/.test(r.lod[0])&&!/felipe/.test(r.lod[0])&&r.lod[1]==='felipe'&&r.lod[2]==='',JSON.stringify(r.lod));ok('casetas, soportales y Colón',r.cas>=24&&r.pmf>=40&&r.col[1]>=28,JSON.stringify([r.cas,r.pmf,r.col]));
 });
-if(q==='movil')T('gv-movil',{viewport:{width:844,height:390},hasTouch:true,isMobile:true},async(p,s)=>{await p.tap('#play');await p.waitForFunction(()=>EST.on,null,{timeout:20000});await p.evaluate(()=>{P.x=-240;P.z=507;P.yaw=2});await p.waitForTimeout(1500);ok('móvil: juego en marcha',await p.evaluate(()=>G.on&&!G.paused&&EST.L.length===37));await s('gv_movil')});
+if(q==='movil')T('gv-movil',{viewport:{width:844,height:390},hasTouch:true,isMobile:true},async(p,s)=>{await p.tap('#play');await p.evaluate(()=>{EST.pedida||zonaEstatuas()});await p.waitForFunction(()=>EST.on,null,{timeout:20000});await p.evaluate(()=>{P.x=-240;P.z=507;P.yaw=2});await p.waitForTimeout(1500);ok('móvil: juego en marcha',await p.evaluate(()=>G.on&&!G.paused&&EST.L.length===37));await s('gv_movil')});
 if(q==='fallo')T('gv-fallo',{},async(p)=>{});
 if(q==='fallo')(async()=>{const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),D=path.join(__dirname,'..'),srv=http.createServer((a,r)=>{const f=path.join(D,a.url==='/'?'index.html':a.url);if(/estatuas/.test(f)){r.writeHead(404);return r.end()}fs.readFile(f,(e,b)=>{r.writeHead(e?404:200,{'content-type':f.endsWith('html')?'text/html':'text/javascript'});r.end(b)})}).listen(0),b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage(),er=[];p.on('pageerror',e=>er.push(e.message));await p.route('**/three.min.js',r=>r.fulfill({path:path.join(__dirname,'node_modules/three/build/three.min.js'),contentType:'text/javascript'}));await p.route('**/fonts.g*/**',r=>r.abort());await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForFunction(()=>!document.getElementById('play').disabled,null,{timeout:60000});await p.click('#play');await p.waitForTimeout(1500);ok('sin estatuas.json el juego arranca',await p.evaluate(()=>G.on&&!EST.on)&&!er.length,er.join());await b.close();srv.close()})();

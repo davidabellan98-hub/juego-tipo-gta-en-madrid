@@ -1,6 +1,6 @@
 # juego-tipo-gta-en-madrid
 
-**Madrid Canalla**: un juego de mundo abierto en el navegador, ambientado en Madrid, de Gran Vía a Legazpi y el parque del Planetario, con calles y edificios sacados de mapas reales. Conducir, encargos, taxi, policía, armas, la discoteca Gunilla, un casino donde apostar los euros del juego motos que se pueden coger y dos deportivos modelados al detalle: un Ferrari 488 GTB y un Lamborghini Aventador.
+**Madrid Canalla**: un juego de mundo abierto en el navegador, ambientado en Madrid, de Gran Vía a Legazpi y el parque del Planetario, con calles y edificios sacados de mapas reales. Conducir, encargos, taxi, policía, armas, la discoteca Gunilla, un casino donde apostar los euros del juego, motos que se pueden coger y dos deportivos modelados al detalle: un Ferrari 488 GTB y un Lamborghini Aventador.
 
 ## Jugar
 
@@ -18,6 +18,7 @@ y abre <http://localhost:8000>. Los controles están en el menú del juego. En c
 | --- | --- |
 | `index.html` | Página, menús y estilos |
 | `world.js` | Calles, edificios, luces y discoteca |
+| `zonas.js` | Carga por zonas: guarda comprimidos los edificios y las texturas, sube a la tarjeta gráfica solo lo que está dentro de la distancia de visión y lo suelta al alejarse. En los saltos largos tapa la pantalla hasta que el destino está listo |
 | `sights.js` | Puerta del Sol, Callao y Palacio de Cibeles |
 | `montera.js` | Calle de la Montera local a local, templete del metro, McDonald's, vecinas y fachada del casino |
 | `granvia.js` | Gran Vía portal a portal: locales, marquesinas de teatro, luminosos, fachadas, mobiliario y edificios emblemáticos. También el sistema de locales que usan las plazas |
@@ -55,7 +56,11 @@ npx playwright install chromium
 node estrellas.js
 ```
 
-Cada archivo se ejecuta por separado y deja sus capturas en `pruebas/capturas/`. `atascos.js` necesita un argumento: `node atascos.js despues`. `exoticos.js` tiene varios modos: `juego`, `coste`, `movil`, `fallo` y `fotos` (`node exoticos.js fotos ferrari-tresd lambo-cola-22`). `gran-via.js` tiene los modos `juego`, `movil` y `fallo`; `sur.js`, los modos `casa`, `mapa`, `movil` y `fallo`; `barrio.js`, los modos `escalera`, `tunel` y `movil`; `manzana.js`, los modos `pasos`, `trafico` y `movil`. `multi.js` abre varias pestañas con una sala simulada, en los modos `juntos`, `coche`, `moto` y `fallos`. `personajes.js` tiene además el modo `fallo`, que comprueba que se puede jugar sin `gente.json`, y `sonido.js` deja en `capturas/` los sonidos en `.wav`. Cada prueba abre hasta cuatro navegadores: mejor no lanzar más de dos a la vez.
+Cada archivo se ejecuta por separado y deja sus capturas en `pruebas/capturas/`. `atascos.js` necesita un argumento: `node atascos.js despues`. `exoticos.js` tiene varios modos: `juego`, `coste`, `movil`, `fallo` y `fotos` (`node exoticos.js fotos ferrari-tresd lambo-cola-22`). `zonas.js` tiene los modos `juego`, `movil` y `sinzip` (navegador sin compresión) y mide la memoria; `gran-via.js`, los modos `juego`, `movil` y `fallo`; `sur.js`, los modos `casa`, `mapa`, `movil` y `fallo`; `barrio.js`, los modos `escalera`, `tunel` y `movil`; `manzana.js`, los modos `pasos`, `trafico` y `movil`. `multi.js` abre varias pestañas con una sala simulada, en los modos `juntos`, `coche`, `moto` y `fallos`. `personajes.js` tiene además el modo `fallo`, que comprueba que se puede jugar sin `gente.json`, y `sonido.js` deja en `capturas/` los sonidos en `.wav`. Cada prueba abre hasta cuatro navegadores: mejor no lanzar más de dos a la vez.
+
+## Añadir cosas a la ciudad
+
+Lo que se construye dentro de `buildWorld` entra solo en la carga por zonas. Dos cuidados: las texturas creadas con `tex()` no se pueden repintar después, y una malla cuya geometría cambia en cada fotograma (como la bandera de Colón) debe llevar `geometry.userData.viva = 1`.
 
 ## Rehacer el mapa
 
