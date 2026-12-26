@@ -34,6 +34,7 @@ y abre <http://localhost:8000>. Los controles están en el menú del juego. En c
 | `vecinos.js` | Los vecinos de Tomás Bretón, 39, a partir de fotos: la casa amarilla del garaje pintado (37), la casa parda (35), la blanca del arco rojo (33), los pares de enfrente; y la curva de Alonso Martos, con el garaje de ladrillo, la terraza de celosía, el tejado a dos aguas y el muro del mural con su hiedra. |
 | `tramo.js` | Tomás Bretón entre el Paseo de las Delicias y el 31, casa por casa, a partir de un vídeo de la calle |
 | `eusebio.js` | La curva de Tomás Bretón a la calle del Párroco Eusebio Cuenca, a partir del mismo vídeo: tapia con hiedra, bloque de las galerías negras, explanada de los cipreses, vías, vagón cuba, marquesina, verja y bloque rosa de los soportales |
+| `turmalina.js` | La calle de la Turmalina, a partir de un vídeo: muro blanco del museo, medianera naranja, bloque rosa sobre zócalo gris, almacén de teja y tapia de los árboles con hiedra |
 | `multi.js` | Partida con amigos, hasta tres jugadores: código de sala, nombres, coche compartido, disparos y golpes entre jugadores. Usa la función `room` de las páginas de Claude, así que fuera de ahí el juego funciona solo en solitario |
 | `people.js` | Personajes: aspecto, posturas, animaciones y sangre |
 | `gente.js` | Cómo se dibujan las personas: piezas de cuerpo y ropa, colores y articulaciones |

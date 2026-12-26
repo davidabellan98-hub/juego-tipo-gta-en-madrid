@@ -18,7 +18,7 @@ class Obra {
   lista(lejos = 170, mat = vMat, sombra = true) { const r = []; for (const B of this.z.values()) { const m = B.mesh(mat); if (m) { m.castShadow = sombra; m.receiveShadow = true; scene.add(m); r.push(m); detalle(m, lejos); } } return r; }
 }
 // el relieve pequeno solo se dibuja a la distancia a la que se distingue
-const DET = [], detalle = (m, d) => { m.geometry.computeBoundingSphere(); const s = m.geometry.boundingSphere; DET.push([m, s.center.x, s.center.z, s.radius + d * (TOUCH ? .55 : 1)]); }, detalleStep = () => { const c = camera.position; for (const [m, x, z, d] of DET) m.visible = hyp(c.x - x, c.z - z) < d; };
+const DET = [], detalle = (m, d) => { m.geometry.computeBoundingSphere(); const s = m.geometry.boundingSphere; DET.push([m, s.center.x, s.center.z, s.radius + d * (TOUCH ? .55 : d < 400 ? .75 : 1)]); }, detalleStep = () => { const c = camera.position; for (const q of DET) { const [m, x, z, d] = q, l = hyp(c.x - x, c.z - z); m.visible = l < d; if (q.s === undefined) { if (m.isMesh && !m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); q.s = m.castShadow ? (m.isMesh ? m.geometry.boundingSphere.radius : 10) + 60 : 0; } if (q.s) m.castShadow = l < q.s; } gruposStep(); /* el detalle solo da sombra de cerca */ };
 const lamina = (B, ax, az, bx, bz, y0, y1, u0, u1, v0, v1, c, nx, nz) => { const i = B.v(bx, y0, bz, nx, 0, nz, u0, v0, c); B.v(ax, y0, az, nx, 0, nz, u1, v0, c); B.v(ax, y1, az, nx, 0, nz, u1, v1, c); B.v(bx, y1, bz, nx, 0, nz, u0, v1, c); B.i.push(i, i + 1, i + 2, i, i + 2, i + 3); };
 const BLANCO = new THREE.Color(1, 1, 1);
 

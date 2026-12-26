@@ -16,8 +16,8 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(62, 1, .25, TOUCH ? 420 : 590);
 scene.fog = new THREE.Fog('#cfe2f0', 90, TOUCH ? 400 : 560);
 const hemi = new THREE.HemisphereLight('#fff', '#a08a70', 1), sun = new THREE.DirectionalLight('#fff', 1);
-sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .5;
-Object.assign(sun.shadow.camera, { left: -110, right: 110, top: 110, bottom: -110, near: 10, far: 520 });
+sun.shadow.mapSize.set(TOUCH ? 1024 : 2048, TOUCH ? 1024 : 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .5;
+Object.assign(sun.shadow.camera, TOUCH ? { left: -70, right: 70, top: 70, bottom: -70, near: 10, far: 520 } : { left: -100, right: 100, top: 100, bottom: -100, near: 10, far: 520 });
 scene.add(hemi, sun, sun.target);
 
 /* ---------- ayudas de geometria ---------- */
@@ -182,7 +182,7 @@ async function buildWorld(rec, onP) {
   W.adj = Array.from({ length: W.nodes }, () => []);
   const path = (p) => { const x = [], z = [], s = [0]; for (let i = 0; i < p.length; i += 2) { x.push(p[i] / 10); z.push(p[i + 1] / 10); } for (let i = 1; i < x.length; i++) s.push(s[i - 1] + hyp(x[i] - x[i - 1], z[i] - z[i - 1])); return { x, z, s, len: s[s.length - 1] }; };
   const LM = meta.lim, borde = (x, z) => { let d = 1e9; for (let i = 0; i < LM.length; i += 2) { const j = (i + 2) % LM.length, ax = LM[i] / 10, az = LM[i + 1] / 10, bx = LM[j] / 10 - ax, bz = LM[j + 1] / 10 - az, t = clamp(((x - ax) * bx + (z - az) * bz) / (bx * bx + bz * bz), 0, 1); d = Math.min(d, hyp(x - ax - bx * t, z - az - bz * t)); } return d; };
-  const gnd = new Map(), bbuf = new Map(), bs = []; arreglaMapa(rec); bretonRec(rec); jardinRec(rec); vecinosRec(rec); tramoRec(rec); eusebioRec(rec);
+  const gnd = new Map(), bbuf = new Map(), bs = []; arreglaMapa(rec); bretonRec(rec); jardinRec(rec); vecinosRec(rec); tramoRec(rec); eusebioRec(rec); turmaRec(rec);
   for (const o of rec) {
     if (o.k === 'e') { const e = { ...path(o.p), a: o.a, b: o.b, w: o.w, o: o.o, c: o.c, n: o.n, i: W.edges.length, tun: !!o.t }; if (e.len < .2) e.len = .2; e.out = !!o.u || e.x.some((v, i) => borde(v, e.z[i]) < e.w / 2 + 2); W.edges.push(e); // out: se sale del mapa jugable
       if (e.tun) { W.tun.push(e); continue; } // el trafico no entra en el tunel: acaba en la boca
@@ -247,7 +247,7 @@ async function buildWorld(rec, onP) {
   for (const C of bbuf.values()) C.forEach((B, i) => { const m = B.mesh(i === 5 ? roofMat : nightMats[i]); if (m) { m.castShadow = m.receiveShadow = true; scene.add(m); } });
   for (const k in SKINS) { const m = SKINS[k].B.mesh(SKINS[k].mat); if (m) { m.castShadow = m.receiveShadow = true; scene.add(m); } }
   onP(.92); await tick();
-  for (const f of [arbolesSur, props, landmarks, sights, granVia, plazas, sur, casaFuera, barrio, manzana, ...JUANA, ...ALONSO, ...BRETON, ...JARDIN, ...VECINOS, ...TRAMO, ...EUSEBIO, xmas, buildClubDoor]) { f(); await zonaSuelta(); } texAbre = false;
+  for (const f of [arbolesSur, props, landmarks, sights, granVia, plazas, sur, casaFuera, barrio, manzana, ...JUANA, ...ALONSO, ...BRETON, ...JARDIN, ...VECINOS, ...TRAMO, ...EUSEBIO, ...TURMALINA, xmas, buildClubDoor]) { f(); await zonaSuelta(); } texAbre = false;
   onP(.97); await tick(); buildClub(); buildCasino(); buildCasa();
   const lim = W.lim = LM; for (let i = 0; i < lim.length; i += 2) { const j = (i + 2) % lim.length; addWall(lim[j] / 10, lim[j + 1] / 10, lim[i] / 10, lim[i + 1] / 10); addWall(lim[i] / 10, lim[i + 1] / 10, lim[j] / 10, lim[j + 1] / 10); } // borde del mapa, al final para que nadie lo tome por fachada
   const nuevo = []; scene.traverse(o => { if (!antes.has(o)) nuevo.push(o); }); return nuevo;
@@ -262,13 +262,15 @@ function along(e, dir, s, off, out = AP) {
 
 /* ---------- mobiliario ---------- */
 const lampState = { pole: null, off: [] };
-function inst(geo, mat, list, f, shadow) { // reparte instancias por zonas para que el motor descarte las lejanas
-  const by = new Map(); list.forEach((q, i) => { const k = Math.floor(q.x / 260) + '_' + Math.floor(q.z / 260); let a = by.get(k); if (!a) by.set(k, a = []); a.push([q, i]); });
+/* cada grupo se ve hasta una distancia; los arboles, ademas, pasan a una forma sencilla en cuanto se alejan */
+const GRUPOS = [], gruposStep = () => { const c = camera.position; for (const g of GRUPOS) { const d = hyp(c.x - g.x, c.z - g.z) - g.R, v = d < g.max; if (g.lod) { g.m.visible = v && d < g.cerca; g.lod.visible = v && d >= g.cerca; } else g.m.visible = v; } };
+function inst(geo, mat, list, f, shadow, lod) { // reparte instancias por zonas para que el motor descarte las lejanas
+  const by = new Map(); list.forEach((q, i) => { const p = lod ? 90 : 260, k = Math.floor(q.x / p) + '_' + Math.floor(q.z / p); let a = by.get(k); if (!a) by.set(k, a = []); a.push([q, i]); });
   const o = new THREE.Object3D();
   for (const a of by.values()) {
     let cx = 0, cz = 0; for (const [q] of a) { cx += q.x; cz += q.z; } cx /= a.length; cz /= a.length; let R = 0; for (const [q] of a) R = Math.max(R, hyp(q.x - cx, q.z - cz));
-    const g = geo.clone(); g.boundingSphere = new THREE.Sphere(new V3(0, 5, 0), R + 14); const m = new THREE.InstancedMesh(g, mat, a.length); m.position.set(cx, 0, cz); m.frustumCulled = true; m.castShadow = !!shadow; // three.js no descarta instancias por defecto
-    a.forEach(([q, i], j) => { o.position.set(q.x - cx, 0, q.z - cz); o.rotation.set(0, 0, 0); o.scale.setScalar(1); const c = f(o, i, q); o.updateMatrix(); m.setMatrixAt(j, o.matrix); if (c) m.setColorAt(j, c); q.im = q.im || []; q.im.push([m, j]); }); scene.add(m);
+    const crea = (geo, sombra) => { const g = geo.clone(); g.boundingSphere = new THREE.Sphere(new V3(0, 5, 0), R + 14); const m = new THREE.InstancedMesh(g, mat, a.length); m.position.set(cx, 0, cz); m.frustumCulled = true; m.castShadow = !!sombra; scene.add(m); return m; }, m = crea(geo, shadow), L = lod && crea(lod, false); GRUPOS.push({ m, lod: L, x: cx, z: cz, R, cerca: TOUCH ? 30 : 60, max: lod || mat !== vMat ? TOUCH ? 300 : 430 : TOUCH ? 130 : 220 }); // three.js no descarta instancias por defecto
+    a.forEach(([q, i], j) => { o.position.set(q.x - cx, 0, q.z - cz); o.rotation.set(0, 0, 0); o.scale.setScalar(1); const c = f(o, i, q); o.updateMatrix(); q.im = q.im || []; for (const k of L ? [m, L] : [m]) { k.setMatrixAt(j, o.matrix); if (c) k.setColorAt(j, c); q.im.push([k, j]); } });
   }
 }
 const pairs = a => { const r = []; for (let i = 0; i < a.length; i += 2) r.push({ x: a[i], z: a[i + 1] }); return r; };
@@ -278,8 +280,8 @@ function props() {
   const crown = new THREE.IcosahedronGeometry(1, 1), pa = crown.attributes.position; for (let i = 0; i < pa.count; i++) { const k = 1 + .09 * Math.sin(pa.getX(i) * 5 + 1) * Math.cos(pa.getY(i) * 4) + .06 * Math.sin(pa.getZ(i) * 7); pa.setXYZ(i, pa.getX(i) * k * 2.1, pa.getY(i) * k * 2.3 + 5.4, pa.getZ(i) * k * 2.1); } crown.computeVertexNormals();
   const tg = mergeG([[crown, '#ffffff'], [new THREE.CylinderGeometry(.13, .22, 4, 6), '#8a705c', new M4().makeTranslation(0, 2, 0)]]);
   const greens = ['#5f8f3e', '#4d7d38', '#7a9a45', '#93983f', '#3f6e3a', '#a88a3a'].map(lin);
-  inst(tg, vMat.clone(), trees, (o, i, q) => { const s = .75 + noise(i) * .65; o.scale.set(s, s * (.9 + noise(i + 9) * .3), s); o.rotation.y = noise(i + 3) * 6; addPost({ x: q.x, z: q.z, r: .32, k: 't' }); return greens[(noise(i * 7) * 6) | 0]; }, true);
-  inst(prims([['c', .3, 2, .3, 0, 1, 0, '#8a6a50'], ['k', 3.9, 3.2, 3.9, 0, 2.9, 0, '#8fa88a'], ['k', 3.1, 2.9, 3.1, 0, 4.7, 0, '#a5bea0'], ['k', 2.2, 2.6, 2.2, 0, 6.4, 0, '#bcd4b6'], ['k', 1.2, 2, 1.2, 0, 7.9, 0, '#d2e6cc']]), vMat.clone(), pinos, (o, i, q) => { const s = .7 + noise(i * 3) * .7; o.scale.set(s, s * (.9 + noise(i + 9) * .35), s); o.rotation.y = noise(i + 3) * 6; addPost({ x: q.x, z: q.z, r: .32, k: 't' }); return pineG[(noise(i * 7) * 3) | 0]; }, true);
+  inst(tg, vMat.clone(), trees, (o, i, q) => { const s = .75 + noise(i) * .65; o.scale.set(s, s * (.9 + noise(i + 9) * .3), s); o.rotation.y = noise(i + 3) * 6; addPost({ x: q.x, z: q.z, r: .32, k: 't' }); return greens[(noise(i * 7) * 6) | 0]; }, true, mergeG([[new THREE.IcosahedronGeometry(1, 0).scale(2.2, 2.4, 2.2).translate(0, 5.4, 0), '#ffffff'], [new THREE.CylinderGeometry(.13, .22, 4, 3, 1, true), '#8a705c', new M4().makeTranslation(0, 2, 0)]]));
+  inst(prims([['c', .3, 2, .3, 0, 1, 0, '#8a6a50'], ['k', 3.9, 3.2, 3.9, 0, 2.9, 0, '#8fa88a'], ['k', 3.1, 2.9, 3.1, 0, 4.7, 0, '#a5bea0'], ['k', 2.2, 2.6, 2.2, 0, 6.4, 0, '#bcd4b6'], ['k', 1.2, 2, 1.2, 0, 7.9, 0, '#d2e6cc']]), vMat.clone(), pinos, (o, i, q) => { const s = .7 + noise(i * 3) * .7; o.scale.set(s, s * (.9 + noise(i + 9) * .35), s); o.rotation.y = noise(i + 3) * 6; addPost({ x: q.x, z: q.z, r: .32, k: 't' }); return pineG[(noise(i * 7) * 3) | 0]; }, true, mergeG([[new THREE.ConeGeometry(1.75, 5.2, 5, 1, true).translate(0, 3.9, 0), '#99b194'], [new THREE.ConeGeometry(1.05, 3.6, 5, 1, true).translate(0, 7.1, 0), '#c6dac0']]));
   inst(prims([['p', .16, 5.2, .16, 0, 2.6, 0, '#23302b'], ['p', .4, .7, .4, 0, .35, 0, '#1c2723'], ['k', .7, .3, .7, 0, 5.95, 0, '#1c2723'], ['b', 1, .05, .05, 0, 4.6, 0, '#23302b']]), vMat, lamps, (o, i, q) => { q.k = 'l'; q.r = .16; addPost(q); });
   const hm = new THREE.MeshBasicMaterial({ color: '#fff' }); inst(prims([['o', .5, .6, .5, 0, 5.5, 0, '#fff']]), hm, lamps, () => { });
   nightThings.push(n => hm.color.set(n > .4 ? '#ffd9a0' : '#c9c9c0').convertSRGBToLinear());
