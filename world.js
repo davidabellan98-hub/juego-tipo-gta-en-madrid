@@ -182,7 +182,7 @@ async function buildWorld(rec, onP) {
   W.adj = Array.from({ length: W.nodes }, () => []);
   const path = (p) => { const x = [], z = [], s = [0]; for (let i = 0; i < p.length; i += 2) { x.push(p[i] / 10); z.push(p[i + 1] / 10); } for (let i = 1; i < x.length; i++) s.push(s[i - 1] + hyp(x[i] - x[i - 1], z[i] - z[i - 1])); return { x, z, s, len: s[s.length - 1] }; };
   const LM = meta.lim, borde = (x, z) => { let d = 1e9; for (let i = 0; i < LM.length; i += 2) { const j = (i + 2) % LM.length, ax = LM[i] / 10, az = LM[i + 1] / 10, bx = LM[j] / 10 - ax, bz = LM[j + 1] / 10 - az, t = clamp(((x - ax) * bx + (z - az) * bz) / (bx * bx + bz * bz), 0, 1); d = Math.min(d, hyp(x - ax - bx * t, z - az - bz * t)); } return d; };
-  const gnd = new Map(), bbuf = new Map(), bs = []; arreglaMapa(rec);
+  const gnd = new Map(), bbuf = new Map(), bs = []; arreglaMapa(rec); bretonRec(rec);
   for (const o of rec) {
     if (o.k === 'e') { const e = { ...path(o.p), a: o.a, b: o.b, w: o.w, o: o.o, c: o.c, n: o.n, i: W.edges.length, tun: !!o.t }; if (e.len < .2) e.len = .2; e.out = !!o.u || e.x.some((v, i) => borde(v, e.z[i]) < e.w / 2 + 2); W.edges.push(e); // out: se sale del mapa jugable
       if (e.tun) { W.tun.push(e); continue; } // el trafico no entra en el tunel: acaba en la boca
@@ -247,7 +247,7 @@ async function buildWorld(rec, onP) {
   for (const C of bbuf.values()) C.forEach((B, i) => { const m = B.mesh(i === 5 ? roofMat : nightMats[i]); if (m) { m.castShadow = m.receiveShadow = true; scene.add(m); } });
   for (const k in SKINS) { const m = SKINS[k].B.mesh(SKINS[k].mat); if (m) { m.castShadow = m.receiveShadow = true; scene.add(m); } }
   onP(.92); await tick();
-  for (const f of [arbolesSur, props, landmarks, sights, granVia, plazas, sur, casaFuera, barrio, manzana, ...JUANA, ...ALONSO, xmas, buildClubDoor]) { f(); await zonaSuelta(); } texAbre = false;
+  for (const f of [arbolesSur, props, landmarks, sights, granVia, plazas, sur, casaFuera, barrio, manzana, ...JUANA, ...ALONSO, ...BRETON, xmas, buildClubDoor]) { f(); await zonaSuelta(); } texAbre = false;
   onP(.97); await tick(); buildClub(); buildCasino(); buildCasa();
   const lim = W.lim = LM; for (let i = 0; i < lim.length; i += 2) { const j = (i + 2) % lim.length; addWall(lim[j] / 10, lim[j + 1] / 10, lim[i] / 10, lim[i + 1] / 10); addWall(lim[i] / 10, lim[i + 1] / 10, lim[j] / 10, lim[j + 1] / 10); } // borde del mapa, al final para que nadie lo tome por fachada
   const nuevo = []; scene.traverse(o => { if (!antes.has(o)) nuevo.push(o); }); return nuevo;
@@ -284,7 +284,7 @@ function props() {
   const hm = new THREE.MeshBasicMaterial({ color: '#fff' }); inst(prims([['o', .5, .6, .5, 0, 5.5, 0, '#fff']]), hm, lamps, () => { });
   nightThings.push(n => hm.color.set(n > .4 ? '#ffd9a0' : '#c9c9c0').convertSRGBToLinear());
   const pool = tex(cv(128, 128, g => { const k = g.createRadialGradient(64, 64, 0, 64, 64, 64); k.addColorStop(0, '#ffc97acc'); k.addColorStop(.5, '#ff9d4044'); k.addColorStop(1, '#ff900000'); g.fillStyle = k; g.fillRect(0, 0, 128, 128); }), false);
-  const pm = new THREE.MeshBasicMaterial({ map: pool, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 }), pg = new THREE.PlaneGeometry(17, 17); pg.rotateX(-PI / 2); pg.translate(0, .04, 0); inst(pg, pm, lamps, () => { });
+  const pm = new THREE.MeshBasicMaterial({ map: pool, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 }), pg = new THREE.PlaneGeometry(17, 17); pg.rotateX(-PI / 2); pg.translate(0, .04, 0); inst(pg, pm, lamps.concat(pairs(P.bac || [])), () => { });
   nightThings.push(n => { pm.opacity = n * .62; pm.visible = n > .02; });
   inst(prims([['b', 1.7, .08, .5, 0, .48, 0, '#7a4a2a'], ['b', 1.7, .4, .06, 0, .75, -.25, '#7a4a2a'], ['b', .08, .48, .5, -.7, .24, 0, '#222'], ['b', .08, .48, .5, .7, .24, 0, '#222']]), vMat, bench, (o, i, q) => { o.rotation.y = nearYaw(q.x, q.z); });
   inst(prims([['b', 3.4, .1, 1.5, 0, 2.5, 0, '#2a56a5'], ['b', 3.4, 2, .05, 0, 1.4, -.7, '#8fb0c4'], ['b', .1, 2.5, .1, -1.6, 1.25, .6, '#444'], ['b', .1, 2.5, .1, 1.6, 1.25, .6, '#444'], ['b', .1, 2, 1.3, 1.65, 1.3, 0, '#e4152b'], ['b', 2.2, .08, .4, -.3, .5, -.4, '#ccc']]), vMat, bus, (o, i, q) => { o.rotation.y = nearYaw(q.x, q.z); });

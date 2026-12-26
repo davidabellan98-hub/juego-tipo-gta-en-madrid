@@ -22,7 +22,7 @@ function jVent(k, x, y, w, h, { m = '#e9e7e0', p = rnd() < .6 ? rnd(.15, .9) : 0
 class Fachada {
   constructor(O, ax, az, bx, bz, h, pinta, px = 52) {
     const dx = bx - ax, dz = bz - az, l = this.l = hyp(dx, dz); this.O = O; this.nx = dz / l; this.nz = -dx / l; this.x = (ax + bx) / 2; this.z = (az + bz) / 2; this.ry = dir(this.nx, this.nz); this.P = (s, d = 0) => [bx - dx / l * s + this.nx * d, bz - dz / l * s + this.nz * d];
-    const mat = pielM(h, l, 1, '#000', k => pinta(k, l), Math.min(1024, Math.round(l * px / 4) * 4), Math.min(1024, Math.round(h * px / 4) * 4)).mat; nightThings.push(n => { mat.emissiveIntensity = n * .9; });
+    if (!pinta) return; const mat = pielM(h, l, 1, '#000', k => pinta(k, l), Math.min(1024, Math.round(l * px / 4) * 4), Math.min(1024, Math.round(h * px / 4) * 4)).mat; nightThings.push(n => { mat.emissiveIntensity = n * .9; });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(l, h), mat); m.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(12).fill(1), 3)); m.position.set(this.x + this.nx * .05, h / 2, this.z + this.nz * .05); m.rotation.y = this.ry; m.receiveShadow = true; scene.add(m);
   }
   rel(L) { this.O.pieza(L.map(([t, w, h, d, s, y, z, ...r]) => [t, w, h, d, s - this.l / 2, y, z, ...r]), this.x, this.z, this.ry); }
